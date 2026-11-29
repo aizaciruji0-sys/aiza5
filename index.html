@@ -48,7 +48,7 @@
   const W = window, L = localStorage, dom = Object.fromEntries(['h', 'q', 'msg', 'tools', 'scanBox:scan-box', 'scanVid:scan-vid', 'fCam:f-cam', 'fImg:f-img', 'fDoc:f-doc', 'fImp:f-imp', 'sh:sh-sel', 'st:st-sel', 'act:act-sel', 'fb:box-form', 'db:box-dash', 'ls:list', 'ft', 'tape', 'bn:box-nota'].map(s => { const [k, v] = s.split(':'); return [k, document.getElementById(v || k)]; }));
   let db = null, syncing = false, syncTimer = null, scanStream = null, scanTimer = null, seq = 0, needSync = 0, _dl, _k = '', _full = 0, _sig = '';
   const _ac = new Map(), clearAcCache = () => (_ac.clear(), _dl && (_dl.textContent = ''), _k = '', _full = 0);
-  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(x)]) : []])), ret: null, prev: null, writing: false };
+  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(x)]) : []])), prev: null, writing: false };
 
   const S2 = s => String(s ?? '').trim().toLowerCase(), Z = v => parseFloat(String(v ?? '').replace(/[^\d.-]/g, '')) || 0, N = v => Math.max(0, Z(v));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -71,7 +71,7 @@
   const fitButtons = () => document.querySelectorAll('button').forEach(b => { if (b.hidden || !b.clientWidth) return; b.style.fontSize = b.style.whiteSpace = ''; const r = Math.min(1, (b.clientWidth - 8) / Math.max(1, b.scrollWidth - 8)); if (r < 1) b.style.fontSize = Math.max(9, Math.floor(14 * r)) + 'px'; if (b.scrollWidth > b.clientWidth) { b.style.whiteSpace = 'normal'; b.style.overflowWrap = 'anywhere'; if (b.scrollHeight > b.clientHeight) b.style.fontSize = '9px'; } });
 
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('apex_sync') : { postMessage() {}, onmessage: null };
-  const safeRender = () => { const ae = document.activeElement; if (K.u && K.idx === null && K.v !== 'edit' && (!ae || (ae.id !== 'q' && !dom.fb.contains(ae) && !dom.db.contains(ae)))) render(); };
+  const safeRender = () => { const ae = document.activeElement; if (K.u && K.idx === null && K.v !== 'edit' && K.v !== 'nota' && (!ae || (ae.id !== 'q' && !dom.fb.contains(ae) && !dom.db.contains(ae)))) render(); };
   bc.onmessage = e => { if (e.data === 'synced') idbRead('kv', 'apex_matrix').then(m => { if (m && typeof m === 'object') Object.assign(K.db, m); clearAcCache(); applySchemaTable(); safeRender(); }); else if (e.data === 'kick' && !syncing) syn(false, true); };
 
   function initDB(cb) {
@@ -169,8 +169,7 @@
 
   const getStore = () => { const r = K.db.toko?.[0] || []; return Object.fromEntries(['name', 'sub', 'phone', 'bank', 'footer'].map(k => [k, cV(r, 'toko', k) || HARD.store[k] || ''])); };
   const setView = (v, idx = null) => { if (dom.q?.value.trim()) { dom.q.value = ''; K.page = 1; } if (K.v !== v && idx === null) K.prev = { v: K.v, cur: K.cur, slice: K.slice }; K.v = v; K.idx = idx; K.conf = null; };
-  const go = (v, cur = K.cur, slice = '', idx = null, grid = K.grid) => { K.cur = cur; K.grid = grid; K.slice = slice; K.prefill = K.ret = null; setView(v, idx); render(); };
-  const restoreRet = () => { const r = K.ret; K.ret = null; if (!r) return false; if (isTrx(r.cur)) go('list', childOf(r.cur), '', null, false); else { K.cur = r.cur; K.parent = r.parent; setView('form', r.idx); } return true; };
+  const go = (v, cur = K.cur, slice = '', idx = null, grid = K.grid) => { K.cur = cur; K.grid = grid; K.slice = slice; K.prefill = null; setView(v, idx); render(); };
   const userRow = (u, role, pw) => cols('users').map(c => ({ user: u, role, password: pw }[c] ?? ''));
   const getRole = () => K.u ? S2(cV(K.db.users?.find(r => S2(r[0]) === S2(K.u)), 'users', 'role') || 'user') : 'user';
   const isAdmin = () => getRole() === 'admin';
@@ -438,12 +437,10 @@
   };
 
   const renderFormBlock = (sh, row, idx, formCols) => {
-    const c = cols(sh), restored = (K.ret && K.ret.cur === sh && K.ret.idx === idx) ? K.ret.form : null;
-    if (restored) K.ret = null;
+    const c = cols(sh);
     formCols.forEach(col => {
       let val = (idx === -1 && c.indexOf(col) === 0 && sh !== 'skema') ? genId() : (row[c.indexOf(col)] ?? '');
-      if (restored?.[col] != null) val = restored[col];
-      else if (idx === -1 && K.prefill?.[col] != null) val = K.prefill[col];
+      if (idx === -1 && K.prefill?.[col] != null) val = K.prefill[col];
       else if (idx === -1 && !val && DATE_RE.test(col)) val = today();
       else if (idx === -1 && !val && col === 'user') val = K.u || 'admin';
       else if (idx === -1 && !val && sh === 'cms' && col === 'status') val = 'publish';
@@ -497,7 +494,7 @@
       }
       dom.ls.appendChild(el);
     }
-    if (isBulkEdit) { addFooter('back', '<'); addFooter('save-bulk', 'save'); } else if (K.ret) addFooter('back', '<'); else renderNavFooters();
+    if (isBulkEdit) { addFooter('back', '<'); addFooter('save-bulk', 'save'); } else renderNavFooters();
     if (limit < matched.length) addFooter('more', 'more');
   };
 
@@ -558,7 +555,9 @@
       if (isTrx(sh) && trxIdOf(sh, row)) { syncTrx(sh, true, trxIdOf(sh, row)); if (!isOpenStatus(cV(row, sh, 'status'))) K.parent = null; }
       if (sh === 'cicil' && cV(row, 'cicil', 'idpenjualan')) syncTrx('penjualan', true, cV(row, 'cicil', 'idpenjualan'));
       persist(); K.prefill = K.conf = null;
-      if (!restoreRet()) { if (sh === 'penjualan' && trxIdOf(sh, row)) { K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); } else if (sh === 'pembelian' || pType) go('list', 'produk', '', null, true); else go('list', sh); } else render();
+      if (sh === 'penjualan' && trxIdOf(sh, row)) { K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); render(); }
+      else if (sh === 'pembelian' || pType) go('list', 'produk', '', null, true);
+      else go('list', sh);
     } finally { K.writing = false; }
   };
 
@@ -568,7 +567,7 @@
     login: () => { const u = S2(dom.fb.querySelector('[data-f="user"]')?.value), p = (dom.fb.querySelector('[data-f="password"]')?.value || '').trim(); if (!u) return msg('user required'); const f = K.db.users?.find(r => S2(r[0]) === u); if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('password salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { const adm = userRow('admin', 'admin', 'admin'); K.db.users = [adm]; save(adm, 'users', 2); finishAuth('admin'); } else msg('user tidak terdaftar'); },
     reg: () => { const u = S2(dom.fb.querySelector('[data-f="user"]')?.value), p = (dom.fb.querySelector('[data-f="password"]')?.value || '').trim(); if (!u) return msg('user required'); if (K.db.users?.some(r => S2(r[0]) === u)) return msg('user sudah ada'); const row = userRow(u, 'user', p); (K.db.users = K.db.users || []).push(row); save(row, 'users', 2); finishAuth(u); },
     bypass: () => { K.db.users = K.db.users || []; if (!K.db.users.find(r => S2(r[0]) === 'admin')) { const adm = userRow('admin', 'admin', 'admin'); K.db.users.unshift(adm); save(adm, 'users', 2); } finishAuth('admin'); },
-    back: () => { stopScan(); K.prefill = K.conf = null; if (restoreRet()) return render(); if (K.v === 'menu') { dom.q.value = ''; return go('dash'); } if (K.v === 'cms_detail' || K.idx !== null) return go('list'); if (K.parent) { K.parent = null; persist(); } if (K.prev && K.prev.v !== K.v) { const p = K.prev; K.prev = null; return go(p.v, p.cur, p.slice || ''); } if (K.v !== 'dash') go('dash'); },
+    back: () => { stopScan(); K.prefill = K.conf = null; if (K.v === 'menu') { dom.q.value = ''; return go('dash'); } if (K.v === 'cms_detail' || K.idx !== null) return go('list'); if (K.parent) { K.parent = null; persist(); } if (K.prev && K.prev.v !== K.v) { const p = K.prev; K.prev = null; return go(p.v, p.cur, p.slice || ''); } if (K.v !== 'dash') go('dash'); },
     menu: () => { K.v = K.v === 'menu' ? 'dash' : 'menu'; dom.q.value = ''; render(); },
     theme: () => { const t = getTheme() === 'dark' ? 'light' : 'dark'; L.theme = t; applyTheme(t); render(); },
     'df-today': () => { K.df.from = K.df.to = today(); persist(); render(); }, 'df-clear': () => { K.df = { u: '', from: '', to: '', kat: '' }; persist(); render(); },
@@ -592,7 +591,7 @@
       if (isTrx() && id) dropTrxDeps(K.cur, id);
       if (K.cur === 'kontak' && id) ['penjualan', 'pembelian', 'cicil'].forEach(sh => { const ki = cI(sh, 'idkontak'); if (ki !== -1) (K.db[sh] || []).forEach(r => { if (S2(r[ki]) === S2(id)) { r[ki] = ''; save(r, sh, 1); } }); });
       if (pType && pid) syncTrx(pType, false, pid); if (delCicilJual) syncTrx('penjualan', true, delCicilJual);
-      persist(); K.prefill = null; if (!restoreRet()) setView('list', null); render();
+      persist(); K.prefill = null; setView('list', null); render();
     },
     'dup-row': () => { if (hasRowIdx()) { const old = (K.db[K.cur][K.idx] || []).slice(); K.prefill = Object.fromEntries(cols().map((col, i) => [col, i === 0 ? genId() : (old[i] || '')])); setView('form', -1); render(); } },
     'pay-pas': () => { const t = getActiveTrx(), bayar = qForm('bayar'); if (bayar && t?.r) bayar.value = String(Math.max(0, trxNet(t.t, t.r) + N(cV(t.r, t.t, 'diskon')) - N(qForm('diskon')?.value || cV(t.r, t.t, 'diskon')))); },
@@ -625,7 +624,6 @@
     const r = e.target.closest('#list>[data-idx]');
     if (r && K.v === 'list' && K.idx === null) {
       const idx = parseInt(r.dataset.idx, 10);
-      if (restoreRet()) return render();
       if (K.cur === 'cms') { setView('cms_detail', idx); return render(); }
       if (K.cur === 'produk') return openProdForm(K.db.produk[idx] || []);
       if (isTrx() && K.db[K.cur]?.[idx]) { const tType = K.cur; K.parent = { type: tType, id: trxIdOf(tType, K.db[tType][idx]), open: true }; return go('list', childOf(tType), '', null, false); }
