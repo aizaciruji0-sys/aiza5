@@ -6,7 +6,7 @@ self.addEventListener('fetch', e => {
   const path = new URL(e.request.url).pathname, root = new URL('./', self.location).pathname;
   if (path !== root && path !== root + 'index.html') return;
   e.respondWith(fetch(e.request).then(res => {
-    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(PAGE, copy)).catch(() => {})); }
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(PAGE, copy)).catch(() => {}); }
     return res;
   }).catch(async () => (await caches.match(PAGE)) || Response.error()));
 });

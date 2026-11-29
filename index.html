@@ -112,7 +112,7 @@
     };
     const d1 = await call(HARD.d1Url);
     if (d1) {
-      if (gasMode) { gasMode = false; call(HARD.d1Url, false).then(() => fetch(HARD.d1Url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) }).catch(() => {})); }
+      if (gasMode) { gasMode = false; fetch(HARD.d1Url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) }).catch(() => {}); }
       return d1;
     }
     const gas = await call(HARD.gasUrl, true);
