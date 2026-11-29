@@ -46,7 +46,7 @@
   };
   const tpStr = o => Object.entries(o || {}).map(([k, v]) => `${k}:${v}`).join(','), parseTp = v => Object.fromEntries(String(v || '').split(',').map(x => x.split(':').map(y => y.trim().toLowerCase())).filter(([k, t]) => k && t));
   const W = window, L = localStorage, dom = Object.fromEntries(['h', 'q', 'msg', 'tools', 'scanBox:scan-box', 'scanVid:scan-vid', 'fCam:f-cam', 'fImg:f-img', 'fDoc:f-doc', 'fImp:f-imp', 'sh:sh-sel', 'st:st-sel', 'act:act-sel', 'fb:box-form', 'db:box-dash', 'ls:list', 'ft', 'tape', 'bn:box-nota'].map(s => { const [k, v] = s.split(':'); return [k, document.getElementById(v || k)]; }));
-  let db = null, syncTimer = null, scanStream = null, scanTimer = null, scanRun = 0, seq = 0, chain = Promise.resolve(), pend = null, fitRaf = 0, _dl, _k = '', _full = 0;
+  let db = null, syncTimer = null, scanStream = null, scanTimer = null, scanRun = 0, seq = 0, chain = Promise.resolve(), pend = null, fitRaf = 0, _dl, _k = '', _full = 0, gasMode = false;
   const _ac = new Map(), clearAcCache = () => (_ac.clear(), _dl && (_dl.textContent = ''), _k = '', _full = 0);
   const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
 
@@ -102,7 +102,21 @@
 
   async function req(p = {}) {
     p.u = L.u || K.u || 'admin';
-    try { const r = await fetch(HARD.d1Url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: AbortSignal.timeout?.(25000) }); const j = await r.json(); if (j?.ok) return j; } catch {}
+    const call = async (url, gas = false) => {
+      if (!url) return null;
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': gas ? 'text/plain;charset=utf-8' : 'application/json' }, body: JSON.stringify(p), redirect: 'follow', signal: AbortSignal.timeout?.(25000) });
+        const j = await r.json();
+        return j?.ok ? j : null;
+      } catch { return null; }
+    };
+    const d1 = await call(HARD.d1Url);
+    if (d1) {
+      if (gasMode) { gasMode = false; call(HARD.d1Url, false).then(() => fetch(HARD.d1Url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) }).catch(() => {})); }
+      return d1;
+    }
+    const gas = await call(HARD.gasUrl, true);
+    if (gas) { gasMode = true; L.gasDirty = '1'; return gas; }
     return { ok: false };
   }
 
@@ -147,6 +161,10 @@
     try {
       let ver = []; try { ver = JSON.parse(L.vs || '[]'); } catch {}
       const { sent, stale } = await pushQueue(ver);
+      if (L.gasDirty && !gasMode) {
+        const rec = await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl });
+        if (rec?.ok && !gasMode) { delete L.gasDirty; ver = []; }
+      }
       if (!(bg && sent && !stale && !force)) {
         const m = force ? await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) : await req({ a: 'manifest', tn: K.shs, cols: K.cols });
         if (!m?.v) throw 0;
