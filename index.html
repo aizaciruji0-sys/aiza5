@@ -5,20 +5,20 @@
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22APEX%22%2C%22short_name%22%3A%22APEX%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520fill%3D'%2523000'%2F%253E%253Cpath%2520d%3D'M256%2520108L140%2520404h38l28-74h100l28%252074h38L256%2520108zm-38%2520190l38-102%252038%2520102h-76z'%2520fill%3D'%2523fff'%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
   <style>
     :root{color-scheme:light dark;--g:4px;--h:48px}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-    *{box-sizing:border-box;margin:0;padding:0;border:none;border-radius:0}[hidden]{display:none!important}
+    *{box-sizing:border-box;margin:0;padding:0;border:none;border-radius:0;transition:none!important;animation:none!important;box-shadow:none!important}[hidden]{display:none!important}
     body{display:flex;flex-direction:column;gap:var(--g);padding:var(--g) var(--g) 60px;font:14px/1.3 sans-serif;overflow-wrap:anywhere;overflow-x:hidden}
     img,video{max-width:100%;height:auto}header,footer,main,#tools,#box-form,#box-nota{display:flex;flex-wrap:wrap;gap:var(--g);width:100%}
     header,footer{background:Canvas;color:CanvasText;z-index:10}header{position:sticky;top:0;flex-wrap:nowrap;padding-top:env(safe-area-inset-top,0px)}footer{position:fixed;inset:auto 0 0;padding:var(--g) var(--g) calc(var(--g) + env(safe-area-inset-bottom,0px))}
     button,input,select,textarea{flex:1 1 130px;min-width:0;height:var(--h);padding:0 10px;border:1px solid;background:none;color:inherit;font:inherit}
     button{padding:0 4px;line-height:1.1;display:inline-flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden}footer>button,footer>select{flex:1 1 0}
-    textarea{display:block;padding:12px 10px;resize:vertical}textarea[data-col=hide],textarea[data-col=konten]{flex-basis:100%;min-height:calc(100dvh - 180px)}
+    textarea{display:block;padding:12px 10px;resize:vertical}textarea[data-col="hide"],textarea[data-col="konten"]{flex:1 1 100%;width:100%;min-height:calc(100dvh - 180px)}
     header>input{flex:1;min-width:60px}header>button{flex:none;min-width:var(--h);padding:0 8px}#msg{padding:6px 4px;font-weight:bold}
     #box-dash,#list{display:grid;gap:var(--g);width:100%}#box-dash{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}#box-dash>button{padding:0 6px;justify-content:flex-start;text-align:left;gap:4px}
     #list{grid-template-columns:minmax(0,1fr)}#list>div{padding:12px 4px;min-height:var(--h);display:flex;align-items:center}
     body[data-cart="1"] #list{min-height:calc(100dvh - 170px);max-height:calc(100dvh - 170px);align-content:start;overflow-y:auto}
     body[data-grid="1"] #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(130px,calc(20% - 4px))),1fr))}
     body[data-grid="1"] #list>div{flex-direction:column;align-items:flex-start;padding:4px}body[data-grid="1"] #list img{display:block;width:100%;height:85px;object-fit:cover;margin-bottom:4px}
-    .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}#tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre-wrap;font:13px/1.35 monospace;padding:8px}
+    .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;width:100%;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}#tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre-wrap;font:13px/1.35 monospace;padding:8px}
     @media print{body{padding:0}header,footer,#tools,#msg{display:none!important}#tape{width:58mm!important;min-height:auto;padding:0;font:12px/1.25 monospace}}
   </style>
   <script>try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}</script>
@@ -100,23 +100,21 @@
     clearTimeout(syncTimer); syncTimer = setTimeout(() => syn(false, true), 450);
   }
 
+  const callUrl = async (url, p, isJson = true) => {
+    if (!url) return null;
+    try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': isJson ? 'application/json' : 'text/plain;charset=utf-8' }, body: JSON.stringify(p), redirect: 'follow', signal: AbortSignal.timeout?.(25000) }); const j = await r.json(); if (j?.ok) return j; } catch {}
+    return null;
+  };
   async function req(p = {}) {
     p.u = L.u || K.u || 'admin';
-    const call = async (url, gas = false) => {
-      if (!url) return null;
-      try {
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': gas ? 'text/plain;charset=utf-8' : 'application/json' }, body: JSON.stringify(p), redirect: 'follow', signal: AbortSignal.timeout?.(25000) });
-        const j = await r.json();
-        return j?.ok ? j : null;
-      } catch { return null; }
-    };
-    const d1 = await call(HARD.d1Url);
+    if (p.a === 'sync_gas') { const d1 = await callUrl(HARD.d1Url, p); if (d1) { gasMode = false; L.removeItem('gasDirty'); return d1; } return { ok: false }; }
+    const d1 = await callUrl(HARD.d1Url, p);
     if (d1) {
-      if (gasMode) { gasMode = false; fetch(HARD.d1Url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) }).catch(() => {}); }
+      if (gasMode || L.gasDirty) { gasMode = false; L.removeItem('gasDirty'); if (p.a !== 'manifest') callUrl(HARD.d1Url, { a: 'sync_gas', u: p.u, tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }); }
       return d1;
     }
-    const gas = await call(HARD.gasUrl, true);
-    if (gas) { gasMode = true; L.gasDirty = '1'; return gas; }
+    const gas = await callUrl(HARD.gasUrl, p, false);
+    if (gas) { gasMode = true; if (p.a === 'push') L.gasDirty = '1'; return gas; }
     return { ok: false };
   }
 
@@ -161,12 +159,8 @@
     try {
       let ver = []; try { ver = JSON.parse(L.vs || '[]'); } catch {}
       const { sent, stale } = await pushQueue(ver);
-      if (L.gasDirty && !gasMode) {
-        const rec = await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl });
-        if (rec?.ok && !gasMode) { delete L.gasDirty; ver = []; }
-      }
       if (!(bg && sent && !stale && !force)) {
-        const m = force ? await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) : await req({ a: 'manifest', tn: K.shs, cols: K.cols });
+        const m = (force || L.gasDirty) ? await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) : await req({ a: 'manifest', tn: K.shs, cols: K.cols });
         if (!m?.v) throw 0;
         (m.shs || []).forEach(s => { if (!K.shs.includes(s)) K.shs.push(s); });
         Object.entries(m.cols || {}).forEach(([k, c]) => { if (!K.cols[k] && c?.length) K.cols[k] = c; });
@@ -188,7 +182,7 @@
           }
         }
       }
-      if (dom.msg.textContent === 'sync...' || dom.msg.textContent === 'offline') msg();
+      if (dom.msg.textContent === 'sync...' || dom.msg.textContent === 'offline' || dom.msg.textContent === 'gas backup') msg(gasMode ? 'gas backup' : '');
       return true;
     } catch { msg('offline'); return false; }
   }
@@ -228,7 +222,7 @@
   const getRoleRules = () => K.u ? (K.db.roles?.find(r => S2(r[0]) === getRole())?.[2] || '').toLowerCase().split(',').map(S2).filter(Boolean) : [];
   const hasAccess = (k, s = K.cur) => {
     const key = S2(k);
-    if (EXEMPT.includes(key) || key.startsWith('df-')) return true;
+    if (EXEMPT.includes(key)) return true;
     if (!K.u) return false;
     if (isAdmin()) return true;
     const hidden = (K.db.roles?.find(r => S2(r[0]) === getRole())?.[1] || '').toLowerCase();
@@ -438,8 +432,8 @@
   };
 
   const renderDash = () => {
-    msg();
-    dom.db.insertAdjacentHTML('beforeend', `<input placeholder="user" data-df="u" value="${esc(K.df.u)}"><input type="date" data-df="from" value="${esc(K.df.from)}"><input type="date" data-df="to" value="${esc(K.df.to)}"><input placeholder="kategori" data-df="kat" value="${esc(K.df.kat)}">`);
+    msg(gasMode ? 'gas backup' : '');
+    dom.db.insertAdjacentHTML('beforeend', `${hasAccess('df-u') ? `<input placeholder="user" data-df="u" value="${esc(K.df.u)}">` : ''}<input type="date" data-df="from" value="${esc(K.df.from)}"><input type="date" data-df="to" value="${esc(K.df.to)}">${hasAccess('df-kat') ? `<input placeholder="kategori" data-df="kat" value="${esc(K.df.kat)}">` : ''}`);
     addFooter('df-today', 'hari ini'); addFooter('df-clear', 'clear filter');
     const qW = S2(dom.q.value).split(/\s+/).filter(Boolean);
     let mAll = 0, kAll = 0, mFil = 0, kFil = 0, jAll = 0, profFil = 0, jFil = 0, pAll = 0, pFil = 0, ecQtyFil = 0, bFil = 0, sStok = 0, rCount = 0, eMod = 0, eJual = 0;
@@ -459,7 +453,7 @@
     const sumQty = (sh, pt) => (K.db[sh] || []).reduce((a, r) => { const pr = K.db[pt]?.find(x => S2(trxIdOf(pt, x)) === S2(cV(r, sh, fkCol(sh)))), mp = findMasterProd(r, sh); return matchFilter('', pr ? cV(pr, pt, 'date') : '', `${cV(r, sh, 'namaproduk')} ${cV(r, sh, 'idproduk')} ${mp ? `${cV(mp, 'produk', 'kategori')} ${cV(mp, 'produk', 'subkategori')}` : ''}`, false, qW, true) ? a + N(cV(r, sh, 'qty')) : a; }, 0);
     [
       ['saldo total', fmtNum(mAll + jAll - kAll - pAll), 'kas', 'saldo_total', 'saldo_total'], ['saldo filter', fmtNum(mFil + jFil - kFil - pFil), 'penjualan', 'saldo_filter', 'saldo_filter'],
-      ['user', K.u || 'admin', 'users', 'users', 'users'], ['profit', fmtNum(profFil), 'penjualan', 'profit', 'profit'], ['kas masuk', fmtNum(mFil), 'kas', 'kas_masuk', 'kas_masuk'],
+      ['user', K.u || 'admin', 'users', 'users', 'dash.users'], ['profit', fmtNum(profFil), 'penjualan', 'profit', 'profit'], ['kas masuk', fmtNum(mFil), 'kas', 'kas_masuk', 'kas_masuk'],
       ['kas keluar', fmtNum(kFil), 'kas', 'kas_keluar', 'kas_keluar'], ['total penjualan', fmtNum(jFil), 'penjualan', 'total_penjualan', 'total_penjualan'],
       ['total pembelian', fmtNum(bFil), 'pembelian', 'total_pembelian', 'total_pembelian'], ['total piutang', fmtNum(pFil), 'penjualan', 'piutang', 'total_piutang'],
       ['stok masuk', fmtNum(sumQty('produk_beli', 'pembelian')), 'produk_beli', 'stok_masuk', 'stok_masuk'], ['stok keluar', fmtNum(sumQty('produk_jual', 'penjualan') + ecQtyFil), 'produk_jual', 'stok_keluar', 'stok_keluar'],
