@@ -693,7 +693,6 @@
     const t = e.target, val = t.value; if (t.tagName !== 'INPUT') return;
     if (t.dataset.col) {
       updateFormThumb(t);
-      if (t.dataset.col === 'idkontak') { const kr = findKontak(val); if (kr) t.value = kontakLabel(kr); }
       if (['idproduk', 'namaproduk'].includes(t.dataset.col) && K.cur !== 'produk') {
         const q = S2(val), f = q && K.db.produk?.find(p => prodIdOf(p) === q || S2(cV(p, 'produk', 'namaproduk')) === q);
         if (f) { const pf = prefillProd(f); if (K.idx === -1) K.prefill = Object.assign(K.prefill || {}, { idproduk: pf.idproduk, namaproduk: pf.namaproduk, hargabeli: pf.hargabeli, hargajual: pf.hargajual }); qForm().forEach(el => { if (['idproduk', 'namaproduk', 'hargabeli', 'hargajual'].includes(el.dataset.col)) { const fi = cI('produk', el.dataset.col); if (fi !== -1) el.value = f[fi] || ''; } }); }
@@ -705,7 +704,8 @@
 
   const readFile = (file, mode, cb) => { const rd = new FileReader(); rd.onload = ev => cb(ev.target.result || ''); rd[mode](file); };
   document.addEventListener('change', e => {
-    const t = e.target; if (t.dataset.a && actions[t.dataset.a]) actions[t.dataset.a](t);
+    const t = e.target; if (t.dataset.col === 'idkontak') { const kr = findKontak(t.value); if (kr) t.value = kontakLabel(kr); }
+    if (t.dataset.a && actions[t.dataset.a]) actions[t.dataset.a](t);
     const file = t.files?.[0]; if (!file) return;
     if (t === dom.fCam || t === dom.fImg || t === dom.fDoc) {
       const isDoc = t === dom.fDoc, trgCol = isDoc ? 'file' : 'foto', tInp = qForm(trgCol) || qForm(new RegExp(trgCol, 'i')), jInp = isDoc ? qForm(/judul|nama/i) : null;
