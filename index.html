@@ -46,9 +46,9 @@
   };
   const tpStr = o => Object.entries(o || {}).map(([k, v]) => `${k}:${v}`).join(','), parseTp = v => Object.fromEntries(String(v || '').split(',').map(x => x.split(':').map(y => y.trim().toLowerCase())).filter(([k, t]) => k && t));
   const W = window, L = localStorage, dom = Object.fromEntries(['h', 'q', 'msg', 'tools', 'scanBox:scan-box', 'scanVid:scan-vid', 'fCam:f-cam', 'fImg:f-img', 'fDoc:f-doc', 'fImp:f-imp', 'sh:sh-sel', 'st:st-sel', 'act:act-sel', 'fb:box-form', 'db:box-dash', 'ls:list', 'ft', 'tape', 'bn:box-nota'].map(s => { const [k, v] = s.split(':'); return [k, document.getElementById(v || k)]; }));
-  let db = null, syncing = false, syncTimer = null, scanStream = null, scanTimer = null, seq = 0, needSync = 0, _dl, _k = '', _full = 0, _sig = '';
+  let db = null, syncTimer = null, scanStream = null, scanTimer = null, scanRun = 0, seq = 0, chain = Promise.resolve(), pend = null, fitRaf = 0, _dl, _k = '', _full = 0;
   const _ac = new Map(), clearAcCache = () => (_ac.clear(), _dl && (_dl.textContent = ''), _k = '', _full = 0);
-  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null, writing: false };
+  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
 
   const S2 = s => String(s ?? '').trim().toLowerCase(), Z = v => parseFloat(String(v ?? '').replace(/[^\d.-]/g, '')) || 0, N = v => Math.max(0, Z(v));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -60,8 +60,8 @@
   const trxIdOf = (t, r) => cV(r, t, `id${t}`) || r?.[0] || '', isOpenStatus = st => ['draft', 'revisi'].includes(S2(st)), hasRowIdx = () => typeof K.idx === 'number' && K.idx >= 0;
   const STOCK_SHEETS = ['produk_jual', 'produk_beli', 'ecer'], NO_ADD = ['penjualan', 'pembelian', 'produk_jual', 'produk_beli', 'cicil', 'ecer'], EXEMPT = ['back', 'menu', 'q', 'dir', 'grid', 'closemsg', 'more', 'reset-db', 'add', 'df-today', 'df-clear', 'login', 'reg', 'bypass', 'v-dash', 'v-kas', 'v-shop', 'logout', 'scan', 'stop-scan', 'theme', 'refresh'];
   const GEO_RE = /alamat|lokasi/i, DATE_RE = /date|tanggal/i, FOTO_RE = /foto|file/i;
-  const genId = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + Math.random().toString(36).slice(2, 5).padEnd(3, '0'); };
-  const fmtNum = n => N(n).toLocaleString('id-ID'), today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), msg = t => { dom.msg.hidden = !t; dom.msg.textContent = t || ''; };
+  const genId = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => (b % 36).toString(36)).join(''); };
+  const fmtNum = n => Z(n).toLocaleString('id-ID'), today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), msg = t => { dom.msg.hidden = !t; dom.msg.textContent = t || ''; };
   const getTheme = () => L.theme || (W.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const applyTheme = t => { document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#000' : '#fff'); };
   const qForm = sel => { const all = [...dom.fb.querySelectorAll('[data-col]')]; return sel instanceof RegExp ? all.find(i => sel.test(i.dataset.col)) : sel ? all.find(i => i.dataset.col === sel) : all; };
@@ -71,8 +71,20 @@
   const fitButtons = () => document.querySelectorAll('button').forEach(b => { if (b.hidden || !b.clientWidth) return; b.style.fontSize = b.style.whiteSpace = ''; const r = Math.min(1, (b.clientWidth - 8) / Math.max(1, b.scrollWidth - 8)); if (r < 1) b.style.fontSize = Math.max(9, Math.floor(14 * r)) + 'px'; if (b.scrollWidth > b.clientWidth) { b.style.whiteSpace = 'normal'; b.style.overflowWrap = 'anywhere'; if (b.scrollHeight > b.clientHeight) b.style.fontSize = '9px'; } });
 
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('apex_sync') : { postMessage() {}, onmessage: null };
-  const safeRender = () => { const ae = document.activeElement; if (K.u && K.idx === null && K.v !== 'edit' && K.v !== 'nota' && (!ae || (ae.id !== 'q' && !dom.fb.contains(ae) && !dom.db.contains(ae)))) render(); };
-  bc.onmessage = e => { if (e.data === 'synced') idbRead('kv', 'apex_matrix').then(m => { if (m && typeof m === 'object') Object.assign(K.db, m); clearAcCache(); applySchemaTable(); safeRender(); }); else if (e.data === 'kick' && !syncing) syn(false, true); };
+  const idxOfRow = (sh, row) => row ? (K.db[sh] || []).findIndex(r => S2(r[0]) === S2(row[0])) : -1;
+  const isDirty = () => qForm().some(i => i.value !== i.defaultValue);
+  const safeRender = () => { const ae = document.activeElement; if (K.u && K.idx === null && K.v !== 'edit' && K.v !== 'nota' && !dom.fb.contains(ae) && !dom.db.contains(ae) && !isDirty()) render(); };
+  // Satu-satunya jalan setelah data diganti dari luar: indeks form diikat ulang lewat ID, bukan posisi
+  const applyData = () => {
+    clearAcCache(); applySchemaTable();
+    if (!hasRowIdx()) return safeRender();
+    const old = String(K.row), i = idxOfRow(K.cur, K.row);
+    if (i < 0) { go('list'); return msg('data sudah dihapus / diubah ID-nya'); }
+    K.idx = i; K.row = K.db[K.cur][i];
+    // Form yang belum diedit harus menampilkan data terbaru agar simpan tidak mengembalikan nilai lama
+    if (String(K.row) !== old && !K.prefill && !isDirty() && !dom.fb.contains(document.activeElement)) render();
+  };
+  bc.onmessage = () => idbRead('kv', 'apex_matrix').then(m => { if (m && typeof m === 'object') { Object.assign(K.db, m); applyData(); } });
 
   function initDB(cb) {
     try {
@@ -82,12 +94,12 @@
     } catch { cb?.(); }
   }
   const idbRead = (st, k) => new Promise(res => { if (!db) return res(k !== undefined ? null : []); try { const s = db.transaction(st, 'readonly').objectStore(st), r = k !== undefined ? s.get(k) : s.getAll(); r.onsuccess = () => res(r.result ?? (k !== undefined ? null : [])); r.onerror = () => res(k !== undefined ? null : []); } catch { res(k !== undefined ? null : []); } });
-  const idbWrite = (st, fn) => { if (!db) return; try { fn(db.transaction(st, 'readwrite').objectStore(st)); } catch {} };
+  const idbWrite = (st, fn, done) => { const fail = () => msg('gagal simpan lokal'); if (!db) return fail(); try { const tx = db.transaction(st, 'readwrite'); tx.oncomplete = () => done?.(); tx.onabort = fail; fn(tx.objectStore(st)); } catch { fail(); } };
 
   function save(row, tn = K.cur, y = 2) {
     clearAcCache();
-    idbWrite('mut', s => s.put({ i: Date.now().toString(36) + (seq = (seq + 1) % 1296).toString(36).padStart(2, '0'), tn, y, r: Array.isArray(row) ? row.slice() : Object.values(row) }));
-    bc.postMessage('kick'); clearTimeout(syncTimer); syncTimer = setTimeout(() => syn(false, true), 450);
+    idbWrite('mut', s => s.put({ i: Date.now().toString(36) + (seq = (seq + 1) % 46656).toString(36).padStart(3, '0') + Math.random().toString(36).slice(2, 5), tn, y, r: Array.isArray(row) ? row.slice() : Object.values(row) }));
+    clearTimeout(syncTimer); syncTimer = setTimeout(() => syn(false, true), 450);
   }
 
   async function req(p = {}) {
@@ -105,51 +117,68 @@
     return rows.map(r => idx.map((si, di) => si !== -1 ? (r[si] ?? '') : (r[di] ?? '')));
   };
 
-  async function syn(force = false, bg = false) {
-    if (!navigator.onLine || !db) return false;
-    if (syncing) { needSync = Math.max(needSync, force ? 2 : 1); return false; }
-    syncing = true; if (!bg) msg('sync...'); let ok = false;
+  // Satu antrean sinkron per tab + Web Lock antar-tab; panggilan yang belum berjalan digabung
+  function syn(force = false, bg = false) {
+    if (pend) { pend.force ||= force; pend.bg &&= bg; return pend.done; }
+    const job = pend = { force, bg };
+    const run = () => { pend = null; return runSync(job.force, job.bg); };
+    return (job.done = chain = chain.then(() => navigator.locks ? navigator.locks.request('apex_sync', run) : run()).catch(() => false));
+  }
+
+  async function pushQueue(ver) {
+    const ops = new Map();
+    for (const m of await idbRead('mut')) {
+      const t = S2(m.tn), key = `${t}\0${m.y === -1 ? '\0drop' : S2(m.r?.[0])}`, ids = [m.i];
+      // Hapus sheet membatalkan semua operasi tertunda untuk sheet itu
+      if (m.y === -1) for (const [k, o] of ops) if (S2(o.m.tn) === t) { ids.push(...o.ids); ops.delete(k); }
+      const o = ops.get(key); if (o) { o.m = m; o.ids.push(...ids); } else ops.set(key, { m, ids });
+    }
+    const list = [...ops.values()]; let stale = false;
+    for (let i = 0; i < list.length; i += 25) {
+      const part = list.slice(i, i + 25), pr = await req({ a: 'push', m: part.map(o => o.m), tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl });
+      if (!pr.ok) throw 0;
+      idbWrite('mut', s => part.forEach(o => o.ids.forEach(id => s.delete(id))));
+      // Terima versi baru hanya jika sebelum push perangkat ini memang sudah terbaru
+      if (Array.isArray(pr.v) && Array.isArray(pr.prev)) pr.v.forEach((nv, j) => { if (nv === pr.prev[j]) return; if (ver[j] === pr.prev[j]) ver[j] = nv; else stale = true; });
+      else stale = true;
+      L.vs = JSON.stringify(ver);
+    }
+    return { sent: list.length, stale };
+  }
+
+  async function runSync(force, bg) {
+    if (!navigator.onLine || !db) { if (!bg) msg('offline'); return false; }
+    if (!bg) msg('sync...');
     try {
-      let ver = JSON.parse(L.vs || '[]'); const queued = await idbRead('mut');
-      if (queued.length) {
-        const opMap = new Map(queued.map(q => { const k = S2(q.r?.[0]); return (k || q.y === -1) ? [`${S2(q.tn)}\0${k}`, q] : null; }).filter(Boolean));
-        const pr = await req({ a: 'push', m: [...opMap.values()], tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl });
-        if (!pr.ok) throw 0;
-        idbWrite('mut', s => queued.forEach(x => s.delete(x.i)));
-        if (Array.isArray(pr.v) && Array.isArray(pr.prev)) {
-          let stale = false;
-          // Terima versi baru hanya jika sebelum push perangkat ini memang sudah terbaru
-          pr.v.forEach((nv, i) => { if (nv === pr.prev[i]) return; if (ver[i] === pr.prev[i]) ver[i] = nv; else stale = true; });
-          L.vs = JSON.stringify(ver);
-          if (bg && !force && !stale) { ok = true; return true; }
+      let ver = []; try { ver = JSON.parse(L.vs || '[]'); } catch {}
+      const { sent, stale } = await pushQueue(ver);
+      if (!(bg && sent && !stale && !force)) {
+        let m = force ? await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) : await req({ a: 'manifest', tn: K.shs, cols: K.cols });
+        if (!m?.v) throw 0;
+        (m.shs || []).forEach(s => { if (!K.shs.includes(s)) K.shs.push(s); });
+        Object.entries(m.cols || {}).forEach(([k, c]) => { if (!K.cols[k] && c?.length) K.cols[k] = c; });
+        Object.entries(m.vis || {}).forEach(([k, v]) => { if (!K.vis[k] && v?.length) K.vis[k] = v; });
+        const names = [...K.shs], reqs = names.map((_, i) => (m.v[i] && m.v[i] !== ver[i]) ? { t: i, since: ver[i] } : null).filter(Boolean);
+        if (reqs.length && !(await idbRead('mut')).length) {
+          const b = await req({ a: 'pull_batch', reqs, tn: names, cols: K.cols });
+          if (!b.ok || !Array.isArray(b.results)) throw 0;
+          // Ada edit baru saat menarik data: buang hasil, ulangi setelah terkirim
+          if ((await idbRead('mut')).length) syn(false, true);
+          else {
+            b.results.forEach(x => {
+              const name = names[x?.t]; if (!name || !x?.v) return; ver[x.t] = x.v; if (!K.cols[name] && x.cols?.length) K.cols[name] = x.cols;
+              const got = remapRows(x.r || [], x.cols, K.cols[name]), map = new Map((x.delta ? K.db[name] || [] : []).map(r => [S2(r[0]), r]));
+              (x.del || []).forEach(id => map.delete(S2(id))); got.forEach(r => map.set(S2(r[0]), r)); map.delete(''); K.db[name] = [...map.values()];
+            });
+            if (force && Array.isArray(m.shs)) K.shs.forEach(s => { if (!m.shs.includes(s) && !HARD.shs.includes(s)) K.db[s] = []; });
+            if (!bg) msg();
+            applyData(); persist(JSON.stringify(ver));
+          }
         }
       }
-      let m = force ? await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) : null;
-      if (force && !m?.v) throw 0;
-      if (!m?.v) m = await req({ a: 'manifest', tn: K.shs, cols: K.cols });
-      if (!m?.v) throw 0;
-      (m.shs || []).forEach(s => { if (!K.shs.includes(s)) K.shs.push(s); });
-      Object.entries(m.cols || {}).forEach(([k, c]) => { if (!K.cols[k] && c?.length) K.cols[k] = c; });
-      Object.entries(m.vis || {}).forEach(([k, v]) => { if (!K.vis[k] && v?.length) K.vis[k] = v; });
-
-      const seed = force ? [] : K.shs.flatMap((t, i) => (!m.v[i] || m.v[i] === '0_0_0') && K.db[t]?.length ? K.db[t].map(r => ({ tn: t, y: 2, r })) : []);
-      if (seed.length) { const sr = await req({ a: 'push', m: seed, tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }); if (sr.manifest?.v) m = sr.manifest; }
-
-      const toPull = K.shs.map((_, i) => (m.v[i] && m.v[i] !== ver[i]) ? { t: i, since: ver[i] } : null).filter(Boolean);
-      if (toPull.length && !(await idbRead('mut')).length) {
-        const b = await req({ a: 'pull_batch', reqs: toPull, tn: K.shs, cols: K.cols });
-        if (!b.ok) throw 0;
-        if ((await idbRead('mut')).length) needSync = Math.max(needSync, 1);
-        else if (Array.isArray(b.results)) {
-          b.results.forEach(x => { const name = K.shs[x?.t]; if (!name || !x?.v) return; ver[x.t] = x.v; if (!K.cols[name] && x.cols?.length) K.cols[name] = x.cols; const got = remapRows(x.r || [], x.cols, K.cols[name]); if (!x.delta) { K.db[name] = dedupeRows(got); return; } const map = new Map((K.db[name] || []).map(r => [S2(r[0]), r])); (x.del || []).forEach(id => map.delete(S2(id))); got.forEach(r => map.set(S2(r[0]), r)); K.db[name] = [...map.values()]; });
-          if (force && Array.isArray(m.shs)) K.shs.forEach(s => { if (!m.shs.includes(s) && !HARD.shs.includes(s)) K.db[s] = []; });
-          clearAcCache(); applySchemaTable(); L.vs = JSON.stringify(ver); persist(); bc.postMessage('synced'); safeRender();
-        }
-      }
-      ok = true;
-    } catch { ok = false; }
-    finally { syncing = false; const nxt = needSync; needSync = 0; if (nxt) setTimeout(() => syn(nxt === 2, bg), 0); }
-    if (!bg || !ok) msg(ok ? '' : 'offline'); return ok;
+      if (dom.msg.textContent === 'sync...' || dom.msg.textContent === 'offline') msg();
+      return true;
+    } catch { msg('offline'); return false; }
   }
 
   function applySchemaTable() {
@@ -213,7 +242,7 @@
   const syncMasterProduk = (sh, oldRow, newRow) => {
     if (!STOCK_SHEETS.includes(sh)) return;
     const m = sh === 'produk_beli' ? 1 : -1, si = cI('produk', 'stok'), hbI = cI('produk', 'hargabeli'), hjI = cI('produk', 'hargajual'), touched = new Set();
-    [{ r: oldRow, s: -m }, { r: newRow, s: m }].forEach(({ r, s }) => { const p = findMasterProd(r, sh); if (p && si > -1) { p[si] = String(Z(p[si]) + N(cV(r, sh, 'qty')) * s); touched.add(p); } });
+    [{ r: oldRow, s: -m }, { r: newRow, s: m }].forEach(({ r, s }) => { const p = findMasterProd(r, sh); if (p && si > -1) { p[si] = String(+(Z(p[si]) + N(cV(r, sh, 'qty')) * s).toFixed(6)); touched.add(p); } });
     if (newRow) {
       const p = findMasterProd(newRow, sh);
       if (p) {
@@ -226,14 +255,16 @@
     touched.forEach(p => save(p, 'produk', 1));
   };
 
-  const stopScan = () => { clearInterval(scanTimer); scanTimer = null; scanStream?.getTracks().forEach(t => t.stop()); scanStream = null; if (dom.scanVid) dom.scanVid.srcObject = null; dom.scanBox.hidden = true; };
-  const startScan = () => {
-    if (!('BarcodeDetector' in W)) return msg('kamera tidak didukung');
-    const det = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a'] });
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(stream => {
-      scanStream = stream; dom.scanVid.srcObject = stream; dom.scanVid.play(); dom.scanBox.hidden = false;
-      scanTimer = setInterval(async () => { try { const codes = await det.detect(dom.scanVid); if (codes?.length) { stopScan(); dom.q.value = codes[0].rawValue; K.page = 1; render(); } } catch {} }, 250);
-    }).catch(() => msg('kamera tidak aktif'));
+  const stopScan = () => { scanRun++; clearTimeout(scanTimer); scanStream?.getTracks().forEach(t => t.stop()); scanStream = dom.scanVid.srcObject = null; dom.scanBox.hidden = true; };
+  const startScan = async () => {
+    stopScan(); const run = scanRun;
+    try {
+      const det = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a'] }), stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (run !== scanRun) return stream.getTracks().forEach(t => t.stop());
+      scanStream = dom.scanVid.srcObject = stream; dom.scanBox.hidden = false; await dom.scanVid.play();
+      const tick = async () => { let codes; try { codes = await det.detect(dom.scanVid); } catch {} if (run !== scanRun) return; if (codes?.length) { stopScan(); dom.q.value = codes[0].rawValue; K.page = 1; return render(); } scanTimer = setTimeout(tick, 250); };
+      tick();
+    } catch { if (run === scanRun) { stopScan(); msg('BarcodeDetector' in W ? 'kamera tidak aktif' : 'kamera tidak didukung'); } }
   };
 
   const calcItems = (t, id) => {
@@ -310,17 +341,13 @@
   const resolveRef = (c, idx = 0) => { const col = S2(c); if (!col || (idx === 0 && K.cur !== 'skema' && (col === `id${S2(K.cur)}` || col === 'id'))) return null; const trg = REF_ALIASES[col] || (col.startsWith('id') ? col.slice(2) : col); return trg && trg !== K.cur && K.shs.includes(trg) ? trg : null; };
   const isDlEnabled = (sh, col) => { const list = K.dl?.[sh] || []; return list.includes('*') || list.includes(S2(col)); };
   const colTypeOf = (sh, col) => { const t = K.tp?.[sh]?.[S2(col)]; if (t) return t; if (DATE_RE.test(col)) return 'date'; if (/catatan|alamat|uraian|konten|akses|hide|validasi/i.test(col)) return 'textarea'; return 'text'; };
-  const _dbSig = db => { if (!db) return ''; let s = ''; for (const k in db) { const r = db[k]; let h = r?.length || 0; if (r) for (let i = 0; i < r.length; i++) { const row = r[i]; if (!row || typeof row !== 'object') { h = (h * 31 + String(row).length) | 0; continue; } let v = ''; for (let j = 0; j < row.length; j++) v += String(row[j] ?? '') + '\x1f'; h = (h * 31 + v.length + (v.charCodeAt(0) || 0) + (v.charCodeAt(v.length >> 1) || 0) + (v.charCodeAt(v.length - 1) || 0)) | 0; } s += `${k}:${h}|`; } return s; };
   const _syncAc = inp => { const pair = _ac.get(_k), len = inp.value.trim().length, mode = len === 0 ? 1 : len >= 3 ? 2 : 0; if (!pair || _full === mode) return; if (mode === 0) (_dl.textContent = '', _full = 0); else if (mode === 1) (_dl.innerHTML = pair[0], _full = 1); else if (_full === 1 && pair[1]) (_dl.insertAdjacentHTML('beforeend', pair[1]), _full = 2); else (_dl.innerHTML = pair[0] + pair[1], _full = 2); };
 
-  if (!W._acBound) {
-    W._acBound = 1;
-    addEventListener('focusin', ({ target: inp }) => {
+  addEventListener('focusin', ({ target: inp }) => {
       if (inp?.tagName !== 'INPUT') return;
       const col = inp.dataset.col || '', sh = inp.dataset.sh || K?.cur || '', isNum = inp.type === 'number', df = inp.dataset.df || '', isQ = inp.id === 'q';
       const key = isQ ? `q:${sh}` : df ? `df:${df}` : `${isNum ? 'n:' : ''}c:${sh}:${col}`;
       if (!K?.db || !K?.u || inp.readOnly || inp.disabled || !/^(|text|search|tel|url|email|number)$/.test(inp.type) || (!isQ && !df && (!col || FOTO_RE.test(col) || !isDlEnabled(sh, col)))) return inp.removeAttribute('list');
-      const sig = _dbSig(K.db); if (_sig !== sig) (_sig = sig, clearAcCache());
       _dl ||= document.body.appendChild(Object.assign(document.createElement('datalist'), { id: '_ac' }));
       if (inp.getAttribute('list') !== '_ac') inp.setAttribute('list', '_ac');
       if (!_ac.has(key)) {
@@ -341,7 +368,6 @@
       _syncAc(inp);
     });
     addEventListener('input', ({ target: inp }) => { if (inp?.tagName === 'INPUT' && inp.getAttribute('list') === '_ac' && _k) _syncAc(inp); });
-  }
 
   const queryRows = () => {
     const rows = K.db[K.cur] || [], q = S2(dom.q.value).split(/\s+/).filter(Boolean), [pType, fk, op] = openParentOf(), uNow = S2(K.u || 'admin'), res = [];
@@ -488,8 +514,8 @@
     const c = cols(), vCols = vis(), rows = K.db[K.cur] || [], matched = queryRows(), vIdxs = c.map((col, i) => vCols.includes(col) ? i : -1).filter(i => i !== -1), eff = vIdxs.length ? vIdxs : [0], imgI = cI(K.cur, 'foto') !== -1 ? cI(K.cur, 'foto') : cI(K.cur, 'foto_url'), cmsFotoI = K.cur === 'cms' ? cI('cms', 'foto') : -1, limit = Math.min(K.page * 25, matched.length);
     const addThumb = (el, src, alt) => { const im = Object.assign(document.createElement('img'), { src, alt, onerror: () => im.remove() }); el.appendChild(im); };
     for (let m = 0; m < limit; m++) {
-      const trg = matched[m], r = rows[trg] || [], el = document.createElement('div'); el.dataset.idx = trg;
-      if (isBulkEdit) { el.contentEditable = 'plaintext-only'; if (!el.isContentEditable) el.contentEditable = 'true'; el.textContent = r.join('|'); }
+      const trg = matched[m], r = rows[trg] || [], el = document.createElement('div'); el.dataset.idx = trg; el._row = r;
+      if (isBulkEdit) { el.contentEditable = 'plaintext-only'; if (!el.isContentEditable) el.contentEditable = 'true'; el.textContent = el._text = r.join('|'); }
       else {
         if (K.grid && imgI !== -1 && isSafeUrl(r[imgI])) addThumb(el, r[imgI], 'prod');
         if (cmsFotoI !== -1 && isSafeUrl(r[cmsFotoI])) { addThumb(el, r[cmsFotoI], 'cms'); el.appendChild(document.createTextNode(' ')); }
@@ -512,10 +538,10 @@
     if (!inp) return; const col = inp.dataset.col || '', val = (inp.value || '').trim(); let th = dom.fb.querySelector(`img[data-thumb-col="${CSS.escape(col)}"]`);
     if (val && (/foto/i.test(col) || isSafeUrl(val))) { if (!th) { th = Object.assign(document.createElement('img'), { alt: 'thumb', onerror: () => th.remove() }); th.dataset.thumbCol = col; inp.insertAdjacentElement('afterend', th); } th.src = val; } else th?.remove();
   };
-  const persist = () => { try { L.setItem('apex', JSON.stringify({ cur: K.cur, u: K.u, shs: K.shs, cols: K.cols, vis: K.vis, fvis: K.fvis, dl: K.dl, tp: K.tp, parent: K.parent, grid: K.grid, df: K.df })); idbWrite('kv', s => s.put(K.db, 'apex_matrix')); } catch {} };
+  const persist = vs => { clearAcCache(); try { L.setItem('apex', JSON.stringify({ cur: K.cur, u: K.u, shs: K.shs, cols: K.cols, vis: K.vis, fvis: K.fvis, dl: K.dl, tp: K.tp, parent: K.parent, grid: K.grid, df: K.df })); } catch {} idbWrite('kv', s => s.put(K.db, 'apex_matrix'), () => { if (vs) L.vs = vs; bc.postMessage('synced'); }); };
 
   const render = () => {
-    dom.act.value = ''; dom.fb.innerHTML = dom.ft.innerHTML = dom.db.innerHTML = dom.ls.innerHTML = ''; document.body.dataset.grid = K.grid ? '1' : '0'; document.body.dataset.cart = '0';
+    K.row = hasRowIdx() ? K.db[K.cur]?.[K.idx] || null : null; dom.act.value = ''; dom.fb.innerHTML = dom.ft.innerHTML = dom.db.innerHTML = dom.ls.innerHTML = ''; document.body.dataset.grid = K.grid ? '1' : '0'; document.body.dataset.cart = '0';
     if (!K.u) { dom.h.hidden = dom.tools.hidden = dom.db.hidden = dom.bn.hidden = dom.ls.hidden = true; dom.fb.hidden = false; renderForm(); compactFooter(); fitButtons(); return; }
     const isF = K.v === 'cms_detail' || K.idx !== null, m = K.v === 'menu' ? 'menu' : K.v === 'dash' ? 'dash' : K.v === 'nota' ? 'nota' : isF ? 'form' : K.v === 'edit' ? 'edit' : 'list';
     dom.h.hidden = m === 'form'; dom.tools.hidden = m !== 'list' && m !== 'edit'; dom.fb.hidden = m !== 'form'; dom.db.hidden = m !== 'dash'; dom.bn.hidden = m !== 'nota'; dom.ls.hidden = m !== 'list' && m !== 'edit';
@@ -526,8 +552,7 @@
   };
 
   const saveRecord = (sh, idx) => {
-    if (K.writing) return; K.writing = true;
-    try {
+    if (idx >= 0 && !K.db[sh]?.[idx]) return;
       const c = cols(sh), oldRow = idx >= 0 && K.db[sh]?.[idx] ? K.db[sh][idx].slice() : null, row = Object.assign(new Array(c.length).fill(''), (oldRow || []).slice(0, c.length));
       if (idx === -1 && K.prefill) c.forEach((col, ci) => { if (K.prefill[col] != null) row[ci] = String(K.prefill[col]); });
       qForm().forEach(inp => { const ci = c.indexOf(inp.dataset.col); if (ci !== -1) row[ci] = inp.dataset.col === 'idkontak' ? resolveKontakId(inp.value) : inp.value.trim(); });
@@ -561,16 +586,20 @@
       if (sh === 'penjualan' && trxIdOf(sh, row)) { K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); render(); }
       else if (sh === 'pembelian' || pType) go('list', 'produk', '', null, true);
       else go('list', sh);
-    } finally { K.writing = false; }
   };
 
+  const authField = f => (dom.fb.querySelector(`[data-f="${f}"]`)?.value || '').trim(), findUser = u => K.db.users?.find(r => S2(r[0]) === u);
+  let authBusy = false;
+  // Ambil data server dulu jika user belum ada di perangkat, agar akun di server tidak tertimpa
+  const withUser = async (u, fn) => { if (authBusy) return; authBusy = true; try { if (!findUser(u)) await syn(); if (!K.u) fn(findUser(u)); } finally { authBusy = false; } };
+  const addUser = (u, role, pw) => { const row = userRow(u, role, pw); (K.db.users = K.db.users || []).push(row); save(row, 'users', 2); };
   const finishAuth = u => { K.u = L.u = u; K.parent = K.prev = null; clearAcCache(); persist(); syn(); go('dash'); msg(); };
   const actions = {
     eye: b => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; },
     closemsg: () => { K.conf = null; msg(); }, refresh: async () => { await syn(); render(); }, scan: startScan, 'stop-scan': stopScan,
-    login: () => { const u = S2(dom.fb.querySelector('[data-f="user"]')?.value), p = (dom.fb.querySelector('[data-f="password"]')?.value || '').trim(); if (!u) return msg('user required'); const f = K.db.users?.find(r => S2(r[0]) === u); if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('password salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { const adm = userRow('admin', 'admin', 'admin'); K.db.users = [adm]; save(adm, 'users', 2); finishAuth('admin'); } else msg('user tidak terdaftar'); },
-    reg: () => { const u = S2(dom.fb.querySelector('[data-f="user"]')?.value), p = (dom.fb.querySelector('[data-f="password"]')?.value || '').trim(); if (!u) return msg('user required'); if (K.db.users?.some(r => S2(r[0]) === u)) return msg('user sudah ada'); const row = userRow(u, 'user', p); (K.db.users = K.db.users || []).push(row); save(row, 'users', 2); finishAuth(u); },
-    bypass: () => { K.db.users = K.db.users || []; if (!K.db.users.find(r => S2(r[0]) === 'admin')) { const adm = userRow('admin', 'admin', 'admin'); K.db.users.unshift(adm); save(adm, 'users', 2); } finishAuth('admin'); },
+    login: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('user required'); return withUser(u, f => { if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('password salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { addUser('admin', 'admin', 'admin'); finishAuth('admin'); } else msg('user tidak terdaftar'); }); },
+    reg: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('user required'); return withUser(u, f => { if (f) return msg('user sudah ada'); addUser(u, 'user', p); finishAuth(u); }); },
+    bypass: () => withUser('admin', f => { if (!f) addUser('admin', 'admin', 'admin'); finishAuth('admin'); }),
     back: () => { stopScan(); K.prefill = K.conf = null; if (K.v === 'menu') { dom.q.value = ''; return go('dash'); } if (K.v === 'cms_detail' || K.idx !== null) return go('list'); if (K.parent) { K.parent = null; persist(); } if (K.prev && K.prev.v !== K.v) { const p = K.prev; K.prev = null; return go(p.v, p.cur, p.slice || ''); } if (K.v !== 'dash') go('dash'); },
     menu: () => { K.v = K.v === 'menu' ? 'dash' : 'menu'; dom.q.value = ''; render(); },
     theme: () => { const t = getTheme() === 'dark' ? 'light' : 'dark'; L.theme = t; applyTheme(t); render(); },
@@ -604,9 +633,29 @@
     rawbt: () => { if (!K.receiptRaw) return; const u = encodeURIComponent(K.receiptRaw.trim() + '\r\n\r\n\r\n'); location.href = /Android/i.test(navigator.userAgent) ? `intent:${u}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;` : `rawbt:${u}`; },
     jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280; can.height = lines.length * lh + 4; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh + 2)); can.toBlob(blob => { if (!blob) return; const dlPng = () => triggerLink(URL.createObjectURL(blob), `nota_${Date.now()}.png`, true); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
     print: () => W.print(),
-    'reset-db': async () => { if (K.conf !== 'reset-db') { K.conf = 'reset-db'; return msg('reset? klik lagi'); } K.conf = null; ['kv', 'mut'].forEach(st => idbWrite(st, s => s.clear())); K.shs.forEach(s => { K.db[s] = []; }); clearAcCache(); applySchemaTable(); L.vs = '[]'; persist(); render(); await syn(); render(); },
+    'reset-db': async () => {
+      if (!String(K.conf).startsWith('reset')) { K.conf = 'reset-db'; return msg('reset? klik lagi'); }
+      const forced = K.conf === 'reset-force'; K.conf = null; await syn();
+      if (!forced && (await idbRead('mut')).length) { K.conf = 'reset-force'; return msg('ada data belum terkirim! klik lagi untuk tetap hapus'); }
+      ['kv', 'mut'].forEach(st => idbWrite(st, s => s.clear())); K.shs.forEach(s => { K.db[s] = []; }); L.vs = '[]'; applySchemaTable(); persist(); render(); await syn(); render();
+    },
     'sync-gas': async () => { if (!isAdmin()) return; if (K.conf !== 'sync-gas') { K.conf = 'sync-gas'; return msg('spreadsheet akan menimpa D1. klik lagi'); } K.conf = null; await syn(true); render(); },
-    'save-bulk': () => { const n = cols().length; dom.ls.querySelectorAll('[data-idx]').forEach(div => { const idx = parseInt(div.dataset.idx, 10); if (!isNaN(idx) && K.db[K.cur][idx]) { K.db[K.cur][idx] = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n)); save(K.db[K.cur][idx], K.cur, 1); } }); K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(); go('list'); },
+    'save-bulk': () => {
+      const n = cols().length, rows = K.db[K.cur], edits = [];
+      for (const div of dom.ls.querySelectorAll('[data-idx]')) {
+        if (div.textContent === div._text) continue; // hanya baris yang benar-benar diedit
+        const i = idxOfRow(K.cur, div._row), row = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n));
+        if (i < 0) return msg('data berubah, buka ulang edit');
+        if (!row[0]) return msg('id wajib diisi');
+        edits.push({ i, row });
+      }
+      const next = rows.slice(); edits.forEach(e => next[e.i] = e.row);
+      if (new Set(next.map(r => S2(r[0]))).size !== next.length) return msg('id sudah ada');
+      const ids = new Set(next.map(r => S2(r[0])));
+      edits.forEach(e => { if (!ids.has(S2(rows[e.i][0]))) save(rows[e.i], K.cur, 0); });
+      edits.forEach(e => save(e.row, K.cur, 1));
+      K.db[K.cur] = next; if (K.cur === 'skema') applySchemaTable(); persist(); syn(); go('list');
+    },
     grid: () => { K.grid = !K.grid; render(); }, dir: () => { K.dir = -K.dir; K.page = 1; render(); }, more: () => { K.page++; render(); },
     logout: () => { K.u = L.u = ''; K.parent = K.prev = null; clearAcCache(); persist(); go('dash'); },
     cam: () => dom.fCam.click(), pic: () => dom.fImg.click(), 'doc-upload': () => dom.fDoc.click(),
@@ -619,7 +668,7 @@
       if (a === 'edit') { setView(K.v === 'edit' ? 'list' : 'edit', null); render(); }
       else if (a === 'tsv') dl([cols().join('\t'), ...(K.db[K.cur] || []).map(r => r.join('\t'))].join('\n'), `${K.cur}_${today()}.tsv`, 'text/tab-separated-values;charset=utf-8');
       else if (a === 'imp') dom.fImp.click();
-      else if (a === 'clear') { const idxs = queryRows(); if (!idxs.length) return msg('data kosong'); if (K.conf !== 'clear') { K.conf = 'clear'; return msg(`clear ${idxs.length} ${K.cur}?`); } const delSet = new Set(idxs.map(i => K.db[K.cur][i]).filter(Boolean)); delSet.forEach(r => { const id = isTrx() ? trxIdOf(K.cur, r) : ''; if (isTrx() && id) dropTrxDeps(K.cur, id); }); dropRows(K.cur, r => delSet.has(r)); if (K.cur === 'skema') { delSet.forEach(r => dropDynamicSheet(S2(r[0]))); applySchemaTable(); } const [pType] = parentRel(K.cur); if (pType && K.parent?.id) syncTrx(pType, false, K.parent.id); K.conf = null; persist(); syn(); render(); }
+      else if (a === 'clear') { const idxs = queryRows(); if (!idxs.length) return msg('data kosong'); const token = 'clear:' + K.cur + idxs.join(); if (K.conf !== token) { K.conf = token; return msg(`clear ${idxs.length} ${K.cur}?`); } const delSet = new Set(idxs.map(i => K.db[K.cur][i]).filter(Boolean)); delSet.forEach(r => { const id = isTrx() ? trxIdOf(K.cur, r) : ''; if (isTrx() && id) dropTrxDeps(K.cur, id); }); dropRows(K.cur, r => delSet.has(r)); if (K.cur === 'skema') { delSet.forEach(r => dropDynamicSheet(S2(r[0]))); applySchemaTable(); } const [pType] = parentRel(K.cur); if (pType && K.parent?.id) syncTrx(pType, false, K.parent.id); K.conf = null; persist(); syn(); render(); }
     }
   };
 
@@ -628,7 +677,7 @@
     if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db', 'sync-gas'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
     const r = e.target.closest('#list>[data-idx]');
     if (r && K.v === 'list' && K.idx === null) {
-      const idx = parseInt(r.dataset.idx, 10);
+      const idx = idxOfRow(K.cur, r._row); if (idx < 0) return render();
       if (K.cur === 'cms') { setView('cms_detail', idx); return render(); }
       if (K.cur === 'produk') return openProdForm(K.db.produk[idx] || []);
       if (isTrx() && K.db[K.cur]?.[idx]) { const tType = K.cur; K.parent = { type: tType, id: trxIdOf(tType, K.db[tType][idx]), open: true }; return go('list', childOf(tType), '', null, false); }
@@ -647,7 +696,7 @@
     } else if (t.dataset.df) { const pos = t.selectionStart, dfKey = t.dataset.df; K.df[dfKey] = val; persist(); render(); const curInp = dom.db.querySelector(`[data-df="${CSS.escape(dfKey)}"]`); if (curInp) { curInp.focus(); if (typeof pos === 'number') try { curInp.setSelectionRange(pos, pos); } catch {} } }
     else if (t.id === 'q') { if (K.v === 'menu') { const qm = S2(val); dom.ft.querySelectorAll('[data-a]').forEach(el => { if (el.tagName !== 'SELECT') el.hidden = qm && !el.textContent.toLowerCase().includes(qm); }); } else { K.page = 1; render(); } }
   });
-  W.addEventListener('resize', fitButtons);
+  W.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitButtons); });
 
   const readFile = (file, mode, cb) => { const rd = new FileReader(); rd.onload = ev => cb(ev.target.result || ''); rd[mode](file); };
   document.addEventListener('change', e => {
@@ -671,7 +720,7 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && dom.fb.contains(e.target)) { e.preventDefault(); if (!K.writing) (!K.u ? actions.login : (K.idx === null ? actions['cart-save-trx'] : actions['save-row']))(); }
+    if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.target.tagName === 'INPUT' && dom.fb.contains(e.target)) { e.preventDefault(); const a = !K.u ? 'login' : K.idx === null ? 'cart-save-trx' : 'save-row'; if (dom.ft.querySelector(`[data-a="${a}"]`)) actions[a](); }
     else if (e.key === 'Escape') !dom.scanBox.hidden ? stopScan() : actions.back();
   });
 
@@ -682,7 +731,7 @@
   (() => {
     if (L.theme) applyTheme(L.theme);
     try { const d = JSON.parse(L.getItem('apex') || 'null'); if (d && typeof d === 'object') { ['shs', 'cols', 'vis', 'fvis', 'dl', 'tp'].forEach(k => { if (d[k]) K[k] = d[k]; }); if (d.parent) K.parent = d.parent; if (d.cur && K.shs.includes(d.cur)) K.cur = d.cur; if (d.u) K.u = L.u = d.u; if (d.df) Object.assign(K.df, d.df); K.grid = Boolean(d.grid); } } catch {}
-    initDB(async () => { const matrix = await idbRead('kv', 'apex_matrix'); if (matrix && typeof matrix === 'object') Object.assign(K.db, matrix); else L.vs = '[]'; applySchemaTable(); render(); syn(); });
+    initDB(async () => { const matrix = await idbRead('kv', 'apex_matrix'); if (matrix && typeof matrix === 'object') Object.assign(K.db, matrix); else L.vs = '[]'; applySchemaTable(); render(); if (!db) msg('penyimpanan lokal tidak tersedia'); syn(); });
   })();
   </script>
 </body>
