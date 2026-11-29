@@ -18,7 +18,7 @@
     body[data-cart="1"] #list{min-height:calc(100dvh - 170px);max-height:calc(100dvh - 170px);align-content:start;overflow-y:auto}
     body[data-grid="1"] #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(130px,calc(20% - 4px))),1fr))}
     body[data-grid="1"] #list>div{flex-direction:column;align-items:flex-start;padding:4px}body[data-grid="1"] #list img{display:block;width:100%;height:85px;object-fit:cover;margin-bottom:4px}
-    #tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre-wrap;font:13px/1.35 monospace;padding:8px}
+    .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;width:100%;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}#tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre-wrap;font:13px/1.35 monospace;padding:8px}
     @media print{body{padding:0}header,footer,#tools,#msg{display:none!important}#tape{width:58mm!important;min-height:auto;padding:0;font:12px/1.25 monospace}}
   </style>
   <script>try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}</script>
@@ -92,10 +92,7 @@
 
   async function req(p = {}) {
     p.u = L.u || K.u || 'admin';
-    for (const [url, ct, rf] of [[HARD.d1Url, 'application/json', undefined], [p.a !== 'sync_gas' ? HARD.gasUrl : '', 'text/plain;charset=utf-8', 'follow']]) {
-      if (!url) continue;
-      try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': ct }, body: JSON.stringify(p), redirect: rf, signal: AbortSignal.timeout?.(25000) }); const j = await r.json(); if (j?.ok) return j; } catch {}
-    }
+    try { const r = await fetch(HARD.d1Url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: AbortSignal.timeout?.(25000) }); const j = await r.json(); if (j?.ok) return j; } catch {}
     return { ok: false };
   }
 
@@ -113,16 +110,22 @@
     if (syncing) { needSync = Math.max(needSync, force ? 2 : 1); return false; }
     syncing = true; if (!bg) msg('sync...'); let ok = false;
     try {
-      if (force) L.vs = '[]';
-      const ver = JSON.parse(L.vs || '[]'), queued = await idbRead('mut');
+      let ver = JSON.parse(L.vs || '[]'); const queued = await idbRead('mut');
       if (queued.length) {
         const opMap = new Map(queued.map(q => { const k = S2(q.r?.[0]); return (k || q.y === -1) ? [`${S2(q.tn)}\0${k}`, q] : null; }).filter(Boolean));
         const pr = await req({ a: 'push', m: [...opMap.values()], tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl });
         if (!pr.ok) throw 0;
         idbWrite('mut', s => queued.forEach(x => s.delete(x.i)));
-        if (Array.isArray(pr.v) && !(await idbRead('mut')).length) { pr.v.forEach((nv, i) => { if (nv) ver[i] = nv; }); L.vs = JSON.stringify(ver); if (bg) { ok = true; return true; } }
+        if (Array.isArray(pr.v) && Array.isArray(pr.prev)) {
+          let stale = false;
+          // Terima versi baru hanya jika sebelum push perangkat ini memang sudah terbaru
+          pr.v.forEach((nv, i) => { if (nv === pr.prev[i]) return; if (ver[i] === pr.prev[i]) ver[i] = nv; else stale = true; });
+          L.vs = JSON.stringify(ver);
+          if (bg && !force && !stale) { ok = true; return true; }
+        }
       }
       let m = force ? await req({ a: 'sync_gas', tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }) : null;
+      if (force && !m?.v) throw 0;
       if (!m?.v) m = await req({ a: 'manifest', tn: K.shs, cols: K.cols });
       if (!m?.v) throw 0;
       (m.shs || []).forEach(s => { if (!K.shs.includes(s)) K.shs.push(s); });
@@ -132,11 +135,13 @@
       const seed = force ? [] : K.shs.flatMap((t, i) => (!m.v[i] || m.v[i] === '0_0_0') && K.db[t]?.length ? K.db[t].map(r => ({ tn: t, y: 2, r })) : []);
       if (seed.length) { const sr = await req({ a: 'push', m: seed, tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }); if (sr.manifest?.v) m = sr.manifest; }
 
-      const toPull = K.shs.map((_, i) => (force || (m.v[i] && m.v[i] !== ver[i])) ? { t: i } : null).filter(Boolean);
+      const toPull = K.shs.map((_, i) => (m.v[i] && m.v[i] !== ver[i]) ? { t: i, since: ver[i] } : null).filter(Boolean);
       if (toPull.length && !(await idbRead('mut')).length) {
         const b = await req({ a: 'pull_batch', reqs: toPull, tn: K.shs, cols: K.cols });
-        if (b.ok && Array.isArray(b.results)) {
-          b.results.forEach(x => { const name = K.shs[x?.t]; if (!name || !x?.v) return; ver[x.t] = x.v; if (!K.cols[name] && x.cols?.length) K.cols[name] = x.cols; K.db[name] = dedupeRows(remapRows(x.r || [], x.cols, K.cols[name])); });
+        if (!b.ok) throw 0;
+        if ((await idbRead('mut')).length) needSync = Math.max(needSync, 1);
+        else if (Array.isArray(b.results)) {
+          b.results.forEach(x => { const name = K.shs[x?.t]; if (!name || !x?.v) return; ver[x.t] = x.v; if (!K.cols[name] && x.cols?.length) K.cols[name] = x.cols; const got = remapRows(x.r || [], x.cols, K.cols[name]); if (!x.delta) { K.db[name] = dedupeRows(got); return; } const map = new Map((K.db[name] || []).map(r => [S2(r[0]), r])); (x.del || []).forEach(id => map.delete(S2(id))); got.forEach(r => map.set(S2(r[0]), r)); K.db[name] = [...map.values()]; });
           if (force && Array.isArray(m.shs)) K.shs.forEach(s => { if (!m.shs.includes(s) && !HARD.shs.includes(s)) K.db[s] = []; });
           clearAcCache(); applySchemaTable(); L.vs = JSON.stringify(ver); persist(); bc.postMessage('synced'); safeRender();
         }
@@ -444,6 +449,7 @@
       const dispVal = col === 'idkontak' && val ? (kontakLabel(findKontak(val)) || val) : val;
       const fType = colTypeOf(sh, col), isLong = fType === 'textarea', tag = isLong ? 'textarea' : 'input';
       dom.fb.insertAdjacentHTML('beforeend', `<${tag} ${!isLong && fType ? `type="${esc(fType)}"` : ''} placeholder="${esc(col === 'idkontak' ? 'kontak (id / nama / alamat / hp)' : col)}" value="${esc(dispVal)}" data-col="${esc(col)}" data-sh="${esc(sh)}">${isLong ? esc(dispVal) : ''}</${tag}>`);
+      if (fType === 'password') { const i = qForm(col), w = Object.assign(document.createElement('span'), { className: 'pw' }); i.replaceWith(w); w.innerHTML = '<button data-a="eye">👁</button>'; w.prepend(i); }
       updateFormThumb(qForm(col));
     });
     if (formCols.some(k => /foto/i.test(k))) { addFooter('cam', 'kamera', sh); addFooter('pic', 'file foto', sh); }
@@ -452,7 +458,7 @@
   };
 
   const renderForm = () => {
-    if (!K.u) { dom.fb.innerHTML = '<input placeholder="user" autocomplete="off" data-f="user"><input type="password" placeholder="password" data-f="password">'; addFooter('login', 'login'); addFooter('reg', 'register'); addFooter('bypass', 'bypass admin'); return; }
+    if (!K.u) { dom.fb.innerHTML = '<input placeholder="user" autocomplete="off" data-f="user"><span class="pw"><input type="password" placeholder="password" data-f="password"><button data-a="eye">👁</button></span>'; addFooter('login', 'login'); addFooter('reg', 'register'); addFooter('bypass', 'bypass admin'); return; }
     if (K.cur === 'cms' && K.v === 'cms_detail') return renderCmsDetail();
     const bypassAdd = K.idx === -1 && ['produk', 'kas', 'skema'].includes(K.cur), formCols = bypassAdd ? fvis() : fvis().filter(col => hasAccess(col, K.cur));
     const row = hasRowIdx() ? (K.db[K.cur][K.idx] || []) : [], isDraft = isTrx() && S2(cV(row, K.cur, 'status')) === 'draft';
@@ -514,7 +520,7 @@
     const isF = K.v === 'cms_detail' || K.idx !== null, m = K.v === 'menu' ? 'menu' : K.v === 'dash' ? 'dash' : K.v === 'nota' ? 'nota' : isF ? 'form' : K.v === 'edit' ? 'edit' : 'list';
     dom.h.hidden = m === 'form'; dom.tools.hidden = m !== 'list' && m !== 'edit'; dom.fb.hidden = m !== 'form'; dom.db.hidden = m !== 'dash'; dom.bn.hidden = m !== 'nota'; dom.ls.hidden = m !== 'list' && m !== 'edit';
     renderChrome();
-    if (m === 'menu') { addFooter('back', '<'); addFooter('theme', getTheme() === 'dark' ? 'light mode' : 'dark mode'); addFooter('reset-db', 'reset db'); addFooter('logout', 'logout'); }
+    if (m === 'menu') { addFooter('back', '<'); addFooter('theme', getTheme() === 'dark' ? 'light mode' : 'dark mode'); addFooter('reset-db', 'reset db'); addFooter('logout', 'logout'); if (isAdmin()) addFooter('sync-gas', 'sync sheet'); }
     else if (m === 'dash') renderDash(); else if (m === 'nota') renderNota(); else if (m === 'form') renderForm(); else renderList(m === 'edit');
     compactFooter(); fitButtons();
   };
@@ -547,7 +553,7 @@
       if (idx === -1) { syncMasterProduk(sh, null, row); K.db[sh].push(row); save(row, sh, 2); }
       else if (idx >= 0) { syncMasterProduk(sh, oldRow, row); if (oldRow && S2(oldRow[0]) !== S2(row[0])) save(oldRow, sh, 0); K.db[sh][idx] = row; save(row, sh, 1); }
       K.db[sh] = dedupeRows(K.db[sh]);
-      if (sh === 'skema') { if (oldRow?.[0] && oldRow[0] !== row[0]) dropDynamicSheet(S2(oldRow[0])); applySchemaTable(); syn(true); }
+      if (sh === 'skema') { if (oldRow?.[0] && oldRow[0] !== row[0]) dropDynamicSheet(S2(oldRow[0])); applySchemaTable(); syn(); }
       if (pType && (pId || K.parent?.id)) syncTrx(pType, false, pId || K.parent?.id);
       if (isTrx(sh) && trxIdOf(sh, row)) { syncTrx(sh, true, trxIdOf(sh, row)); if (!isOpenStatus(cV(row, sh, 'status'))) K.parent = null; }
       if (sh === 'cicil' && cV(row, 'cicil', 'idpenjualan')) syncTrx('penjualan', true, cV(row, 'cicil', 'idpenjualan'));
@@ -558,9 +564,10 @@
     } finally { K.writing = false; }
   };
 
-  const finishAuth = u => { K.u = L.u = u; K.parent = K.prev = null; clearAcCache(); persist(); syn(true); go('dash'); msg(); };
+  const finishAuth = u => { K.u = L.u = u; K.parent = K.prev = null; clearAcCache(); persist(); syn(); go('dash'); msg(); };
   const actions = {
-    closemsg: () => { K.conf = null; msg(); }, refresh: async () => { await syn(true); render(); }, scan: startScan, 'stop-scan': stopScan,
+    eye: b => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; },
+    closemsg: () => { K.conf = null; msg(); }, refresh: async () => { await syn(); render(); }, scan: startScan, 'stop-scan': stopScan,
     login: () => { const u = S2(dom.fb.querySelector('[data-f="user"]')?.value), p = (dom.fb.querySelector('[data-f="password"]')?.value || '').trim(); if (!u) return msg('user required'); const f = K.db.users?.find(r => S2(r[0]) === u); if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('password salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { const adm = userRow('admin', 'admin', 'admin'); K.db.users = [adm]; save(adm, 'users', 2); finishAuth('admin'); } else msg('user tidak terdaftar'); },
     reg: () => { const u = S2(dom.fb.querySelector('[data-f="user"]')?.value), p = (dom.fb.querySelector('[data-f="password"]')?.value || '').trim(); if (!u) return msg('user required'); if (K.db.users?.some(r => S2(r[0]) === u)) return msg('user sudah ada'); const row = userRow(u, 'user', p); (K.db.users = K.db.users || []).push(row); save(row, 'users', 2); finishAuth(u); },
     bypass: () => { K.db.users = K.db.users || []; if (!K.db.users.find(r => S2(r[0]) === 'admin')) { const adm = userRow('admin', 'admin', 'admin'); K.db.users.unshift(adm); save(adm, 'users', 2); } finishAuth('admin'); },
@@ -572,7 +579,7 @@
     'v-jual': () => { const op = getOpenTrx('penjualan'); if (op) K.parent = { type: 'penjualan', id: op.id, open: true }; go('list', 'produk_jual', '', null, false); },
     'v-beli': () => { const op = getOpenTrx('pembelian'); if (op) K.parent = { type: 'pembelian', id: op.id, open: true }; go('list', 'produk_beli', '', null, false); },
     'save-row': () => saveRecord(K.cur, K.idx), 'cart-save-trx': () => { const t = getActiveTrx(); if (t) saveRecord(t.t, t.idx); },
-    'cart-del-trx': () => { if (K.conf !== 'cart-del-trx') { K.conf = 'cart-del-trx'; return render(); } const t = getActiveTrx(); if (!t) return; dropTrxDeps(t.t, trxIdOf(t.t, t.r)); dropRows(t.t, r => r === t.r); K.parent = K.conf = null; persist(); syn(true); go('list', 'produk'); },
+    'cart-del-trx': () => { if (K.conf !== 'cart-del-trx') { K.conf = 'cart-del-trx'; return render(); } const t = getActiveTrx(); if (!t) return; dropTrxDeps(t.t, trxIdOf(t.t, t.r)); dropRows(t.t, r => r === t.r); K.parent = K.conf = null; persist(); syn(); go('list', 'produk'); },
     'add-cart-item': () => go('form', K.cur, K.slice, -1), 'edit-cms': () => { setView('form', K.idx); render(); },
     'dl-cms-file': () => { const r = K.db.cms?.[K.idx] || [], data = cV(r, 'cms', 'file'), judul = cV(r, 'cms', 'judul') || 'berkas'; if (!data) return; /^https?:\/\//i.test(data) ? triggerLink(data) : /^data:/i.test(data) ? triggerLink(data, judul.replace(/\s+/g, '_')) : dl(data, `${judul}.txt`); },
     nav: b => { K.page = 1; go('list', b.dataset.s, b.dataset.slice || ''); }, add: () => { if (!NO_ADD.includes(K.cur) && hasAccess('add', K.cur)) go('form', K.cur, K.slice, -1); },
@@ -584,7 +591,7 @@
       const target = hasRowIdx() ? K.db[K.cur][K.idx] : null; if (!target) return;
       const id = isTrx() ? trxIdOf(K.cur, target) : (K.cur === 'kontak' ? (cV(target, 'kontak', 'idkontak') || target[0]) : target[0]), [pType, fk] = parentRel(K.cur), pid = pType ? (cV(target, K.cur, fk) || K.parent?.id) : null, delCicilJual = K.cur === 'cicil' ? cV(target, 'cicil', 'idpenjualan') : null;
       dropRows(K.cur, r => r === target);
-      if (K.cur === 'skema') { dropDynamicSheet(S2(id)); applySchemaTable(); syn(true); }
+      if (K.cur === 'skema') { dropDynamicSheet(S2(id)); applySchemaTable(); syn(); }
       if (isTrx() && id) dropTrxDeps(K.cur, id);
       if (K.cur === 'kontak' && id) ['penjualan', 'pembelian', 'cicil'].forEach(sh => { const ki = cI(sh, 'idkontak'); if (ki !== -1) (K.db[sh] || []).forEach(r => { if (S2(r[ki]) === S2(id)) { r[ki] = ''; save(r, sh, 1); } }); });
       if (pType && pid) syncTrx(pType, false, pid); if (delCicilJual) syncTrx('penjualan', true, delCicilJual);
@@ -597,8 +604,9 @@
     rawbt: () => { if (!K.receiptRaw) return; const u = encodeURIComponent(K.receiptRaw.trim() + '\r\n\r\n\r\n'); location.href = /Android/i.test(navigator.userAgent) ? `intent:${u}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;` : `rawbt:${u}`; },
     jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280; can.height = lines.length * lh + 4; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh + 2)); can.toBlob(blob => { if (!blob) return; const dlPng = () => triggerLink(URL.createObjectURL(blob), `nota_${Date.now()}.png`, true); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
     print: () => W.print(),
-    'reset-db': async () => { if (K.conf !== 'reset-db') { K.conf = 'reset-db'; return msg('reset? klik lagi'); } K.conf = null; ['kv', 'mut'].forEach(st => idbWrite(st, s => s.clear())); K.shs.forEach(s => { K.db[s] = []; }); clearAcCache(); applySchemaTable(); L.vs = '[]'; persist(); render(); await syn(true); render(); },
-    'save-bulk': () => { const n = cols().length; dom.ls.querySelectorAll('[data-idx]').forEach(div => { const idx = parseInt(div.dataset.idx, 10); if (!isNaN(idx) && K.db[K.cur][idx]) { K.db[K.cur][idx] = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n)); save(K.db[K.cur][idx], K.cur, 1); } }); K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(true); go('list'); },
+    'reset-db': async () => { if (K.conf !== 'reset-db') { K.conf = 'reset-db'; return msg('reset? klik lagi'); } K.conf = null; ['kv', 'mut'].forEach(st => idbWrite(st, s => s.clear())); K.shs.forEach(s => { K.db[s] = []; }); clearAcCache(); applySchemaTable(); L.vs = '[]'; persist(); render(); await syn(); render(); },
+    'sync-gas': async () => { if (!isAdmin()) return; if (K.conf !== 'sync-gas') { K.conf = 'sync-gas'; return msg('spreadsheet akan menimpa D1. klik lagi'); } K.conf = null; await syn(true); render(); },
+    'save-bulk': () => { const n = cols().length; dom.ls.querySelectorAll('[data-idx]').forEach(div => { const idx = parseInt(div.dataset.idx, 10); if (!isNaN(idx) && K.db[K.cur][idx]) { K.db[K.cur][idx] = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n)); save(K.db[K.cur][idx], K.cur, 1); } }); K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(); go('list'); },
     grid: () => { K.grid = !K.grid; render(); }, dir: () => { K.dir = -K.dir; K.page = 1; render(); }, more: () => { K.page++; render(); },
     logout: () => { K.u = L.u = ''; K.parent = K.prev = null; clearAcCache(); persist(); go('dash'); },
     cam: () => dom.fCam.click(), pic: () => dom.fImg.click(), 'doc-upload': () => dom.fDoc.click(),
@@ -611,13 +619,13 @@
       if (a === 'edit') { setView(K.v === 'edit' ? 'list' : 'edit', null); render(); }
       else if (a === 'tsv') dl([cols().join('\t'), ...(K.db[K.cur] || []).map(r => r.join('\t'))].join('\n'), `${K.cur}_${today()}.tsv`, 'text/tab-separated-values;charset=utf-8');
       else if (a === 'imp') dom.fImp.click();
-      else if (a === 'clear') { const idxs = queryRows(); if (!idxs.length) return msg('data kosong'); if (K.conf !== 'clear') { K.conf = 'clear'; return msg(`clear ${idxs.length} ${K.cur}?`); } const delSet = new Set(idxs.map(i => K.db[K.cur][i]).filter(Boolean)); delSet.forEach(r => { const id = isTrx() ? trxIdOf(K.cur, r) : ''; if (isTrx() && id) dropTrxDeps(K.cur, id); }); dropRows(K.cur, r => delSet.has(r)); if (K.cur === 'skema') { delSet.forEach(r => dropDynamicSheet(S2(r[0]))); applySchemaTable(); } const [pType] = parentRel(K.cur); if (pType && K.parent?.id) syncTrx(pType, false, K.parent.id); K.conf = null; persist(); syn(true); render(); }
+      else if (a === 'clear') { const idxs = queryRows(); if (!idxs.length) return msg('data kosong'); if (K.conf !== 'clear') { K.conf = 'clear'; return msg(`clear ${idxs.length} ${K.cur}?`); } const delSet = new Set(idxs.map(i => K.db[K.cur][i]).filter(Boolean)); delSet.forEach(r => { const id = isTrx() ? trxIdOf(K.cur, r) : ''; if (isTrx() && id) dropTrxDeps(K.cur, id); }); dropRows(K.cur, r => delSet.has(r)); if (K.cur === 'skema') { delSet.forEach(r => dropDynamicSheet(S2(r[0]))); applySchemaTable(); } const [pType] = parentRel(K.cur); if (pType && K.parent?.id) syncTrx(pType, false, K.parent.id); K.conf = null; persist(); syn(); render(); }
     }
   };
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
-    if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
+    if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db', 'sync-gas'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
     const r = e.target.closest('#list>[data-idx]');
     if (r && K.v === 'list' && K.idx === null) {
       const idx = parseInt(r.dataset.idx, 10);
@@ -657,7 +665,7 @@
       const lines = text.split(/\r?\n/).filter(Boolean); if (!lines.length) return;
       const sep = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ','), c = cols(), start = lines[0].split(sep).map(S2).every(h => c.includes(h)) ? 1 : 0;
       for (let i = start; i < lines.length; i++) { const row = Object.assign(new Array(c.length).fill(''), lines[i].split(sep).map(s => s.trim()).slice(0, c.length)); if (!row[0]) row[0] = genId(); K.db[K.cur].push(row); save(row, K.cur, 2); }
-      K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(true); render();
+      K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(); render();
     });
     t.value = '';
   });
@@ -667,14 +675,14 @@
     else if (e.key === 'Escape') !dom.scanBox.hidden ? stopScan() : actions.back();
   });
 
-  W.addEventListener('online', () => syn(true));
+  W.addEventListener('online', () => syn());
   navigator.storage?.persist?.().catch(() => {});
   if (navigator.serviceWorker && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
   (() => {
     if (L.theme) applyTheme(L.theme);
     try { const d = JSON.parse(L.getItem('apex') || 'null'); if (d && typeof d === 'object') { ['shs', 'cols', 'vis', 'fvis', 'dl', 'tp'].forEach(k => { if (d[k]) K[k] = d[k]; }); if (d.parent) K.parent = d.parent; if (d.cur && K.shs.includes(d.cur)) K.cur = d.cur; if (d.u) K.u = L.u = d.u; if (d.df) Object.assign(K.df, d.df); K.grid = Boolean(d.grid); } } catch {}
-    initDB(async () => { const matrix = await idbRead('kv', 'apex_matrix'); if (matrix && typeof matrix === 'object') Object.assign(K.db, matrix); applySchemaTable(); render(); syn(true); });
+    initDB(async () => { const matrix = await idbRead('kv', 'apex_matrix'); if (matrix && typeof matrix === 'object') Object.assign(K.db, matrix); else L.vs = '[]'; applySchemaTable(); render(); syn(); });
   })();
   </script>
 </body>
