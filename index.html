@@ -44,11 +44,11 @@
     dl: { penjualan: ['idkontak', 'bayar'], pembelian: ['idkontak', 'bayar'], produk_jual: ['idproduk', 'namaproduk'], produk_beli: ['idproduk', 'namaproduk'], ecer: ['idproduk', 'namaproduk'], cicil: ['idpenjualan', 'idkontak'], kas: ['kategori'], produk: ['kategori', 'subkategori'], kontak: ['kategori'] },
     tp: { penjualan: { date: 'date', bayar: 'number', diskon: 'number', catatan: 'textarea' }, produk_jual: { hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, produk: { hargabeli: 'number', hargajual: 'number', stok: 'number' }, pembelian: { date: 'date', bayar: 'number', catatan: 'textarea' }, produk_beli: { hargabeli: 'number', hargajual: 'number', qty: 'number' }, kas: { date: 'date', masuk: 'number', keluar: 'number', uraian: 'textarea' }, kontak: { alamat: 'textarea', hp: 'tel' }, cicil: { date: 'date', jumlah: 'number', catatan: 'textarea' }, ecer: { date: 'date', hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, users: { password: 'password' }, roles: { hide: 'textarea', validasi: 'textarea' }, cms: { date: 'date', konten: 'textarea' }, absen: { date: 'date', jam: 'time', catatan: 'textarea' } }
   };
-  const tpStr = s => Object.entries(HARD.tp[s] || {}).map(([k, v]) => `${k}:${v}`).join(','), parseTp = v => Object.fromEntries(String(v || '').split(',').map(x => x.split(':').map(y => y.trim().toLowerCase())).filter(([k, t]) => k && t));
+  const tpStr = o => Object.entries(o || {}).map(([k, v]) => `${k}:${v}`).join(','), parseTp = v => Object.fromEntries(String(v || '').split(',').map(x => x.split(':').map(y => y.trim().toLowerCase())).filter(([k, t]) => k && t));
   const W = window, L = localStorage, dom = Object.fromEntries(['h', 'q', 'msg', 'tools', 'scanBox:scan-box', 'scanVid:scan-vid', 'fCam:f-cam', 'fImg:f-img', 'fDoc:f-doc', 'fImp:f-imp', 'sh:sh-sel', 'st:st-sel', 'act:act-sel', 'fb:box-form', 'db:box-dash', 'ls:list', 'ft', 'tape', 'bn:box-nota'].map(s => { const [k, v] = s.split(':'); return [k, document.getElementById(v || k)]; }));
   let db = null, syncing = false, syncTimer = null, scanStream = null, scanTimer = null, seq = 0, needSync = 0, _dl, _k = '', _full = 0, _sig = '';
   const _ac = new Map(), clearAcCache = () => (_ac.clear(), _dl && (_dl.textContent = ''), _k = '', _full = 0);
-  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(x)]) : []])), prev: null, writing: false };
+  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null, writing: false };
 
   const S2 = s => String(s ?? '').trim().toLowerCase(), Z = v => parseFloat(String(v ?? '').replace(/[^\d.-]/g, '')) || 0, N = v => Math.max(0, Z(v));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -149,7 +149,7 @@
 
   function applySchemaTable() {
     const seen = new Set(K.db.skema.map(r => S2(r[0])));
-    HARD.shs.forEach(s => { if (!seen.has(s)) K.db.skema.push([s, K.cols[s].join(','), K.vis[s].join(','), K.cols[s].join(','), (HARD.dl[s] || []).join(','), tpStr(s)]); });
+    HARD.shs.forEach(s => { if (!seen.has(s)) K.db.skema.push([s, K.cols[s].join(','), K.vis[s].join(','), K.cols[s].join(','), (HARD.dl[s] || []).join(','), tpStr(HARD.tp[s])]); });
     K.db.skema = dedupeRows(K.db.skema);
     const nextShs = [], split = v => String(v || '').split(',').map(S2).filter(Boolean);
     K.db.skema.forEach(r => {
@@ -198,6 +198,7 @@
 
   const prodIdOf = p => S2(cV(p, 'produk', 'idproduk') || p?.[0]);
   const findMasterProd = (r, sh) => r ? (K.db.produk || []).find(p => (S2(cV(r, sh, 'idproduk')) && prodIdOf(p) === S2(cV(r, sh, 'idproduk'))) || (S2(cV(r, sh, 'namaproduk')) && S2(cV(p, 'produk', 'namaproduk')) === S2(cV(r, sh, 'namaproduk')))) || null : null;
+  const masterProdIdx = (r, sh) => { const mp = findMasterProd(r, sh) || (K.prefill && findMasterProd([K.prefill.idproduk, '', '', K.prefill.namaproduk], 'produk')); return mp ? (K.db.produk || []).indexOf(mp) : -1; };
   const kontakIdOf = k => S2(cV(k, 'kontak', 'idkontak') || k?.[0]);
   const kontakLabel = kr => { if (!kr) return ''; const id = cV(kr, 'kontak', 'idkontak') || kr[0], ext = ['nama', 'alamat', 'hp'].map(k => cV(kr, 'kontak', k)).filter(Boolean).join(' | '); return ext ? `${id} - ${ext}` : id; };
   const findKontak = v => { const q = S2(v), idPart = q.split(/\s+-\s+/)[0].trim(); return q ? (K.db.kontak || []).find(x => kontakIdOf(x) === q || (idPart && kontakIdOf(x) === idPart) || S2(cV(x, 'kontak', 'nama')) === q || S2(cV(x, 'kontak', 'hp')) === q || S2(kontakLabel(x)) === q) || null : null; };
@@ -232,8 +233,7 @@
 
   const calcItems = (t, id) => {
     const ch = childOf(t), fk = fkCol(ch);
-    if (!ch) return { raw: 0, disc: 0, cogs: 0, pot: 0, items: [] };
-    return (K.db[ch] || []).reduce((a, r) => {
+    return !ch ? { raw: 0, disc: 0, cogs: 0, pot: 0, items: [] } : (K.db[ch] || []).reduce((a, r) => {
       if (S2(cV(r, ch, fk)) !== S2(id)) return a;
       const q = N(cV(r, ch, 'qty')), p = N(cV(r, ch, t === 'penjualan' ? 'hargajual' : 'hargabeli')), b = N(cV(r, ch, 'hargabeli')), s = N(cV(r, ch, 'hargajual')), d = N(cV(r, ch, 'diskon')), dLine = d > 0 ? (d < p ? d * q : d) : 0, dU = q > 0 ? dLine / q : 0;
       a.raw += q * p; a.disc += dLine; a.cogs += q * b; a.pot += q * s;
@@ -287,7 +287,8 @@
     const r = rows.find(x => S2(cV(x, t, 'user')) === u && isOpenStatus(cV(x, t, 'status')));
     return r ? { type: t, id: trxIdOf(t, r), row: r } : null;
   };
-  const getActiveTrx = () => { const [pType] = parentRel(K.cur), op = K.idx === null && pType ? getOpenTrx(pType) : null; return op ? { t: pType, r: op.row, idx: K.db[pType].indexOf(op.row) } : hasRowIdx() ? { t: K.cur, r: K.db[K.cur]?.[K.idx], idx: K.idx } : null; };
+  const openParentOf = (sh = K.cur) => { const [pType, fk] = parentRel(sh); return [pType, fk, pType ? getOpenTrx(pType) : null]; };
+  const getActiveTrx = () => { const [pType, , op] = openParentOf(); return op && K.idx === null ? { t: pType, r: op.row, idx: K.db[pType].indexOf(op.row) } : hasRowIdx() ? { t: K.cur, r: K.db[K.cur]?.[K.idx], idx: K.idx } : null; };
   const ensureOpenTrx = pType => getOpenTrx(pType) || { type: pType, id: genId(), open: true };
   const hasDraftItems = t => { const ch = childOf(t), op = getOpenTrx(t); return Boolean(ch && op && K.db[ch]?.some(r => S2(cV(r, ch, fkCol(ch))) === S2(op.id))); };
   const dropRows = (sh, pred) => { K.db[sh] = (K.db[sh] || []).filter(r => pred(r) ? (syncMasterProduk(sh, r, null), save(r, sh, 0), false) : true); };
@@ -311,9 +312,9 @@
     W._acBound = 1;
     addEventListener('focusin', ({ target: inp }) => {
       if (inp?.tagName !== 'INPUT') return;
-      const col = inp.dataset.col || inp.name, src = inp.dataset.ac?.trim() || '', sh = inp.dataset.sh || K?.cur || '', isNum = inp.type === 'number', df = inp.dataset.df || '', isQ = inp.id === 'q';
-      const key = isQ ? `q:${sh}` : df ? `df:${df}` : `${isNum ? 'n:' : ''}${src ? `s:${src}` : `c:${sh}:${col}`}`;
-      if (!K?.db || !K?.u || inp.readOnly || inp.disabled || !/^(|text|search|tel|url|email|number)$/.test(inp.type) || (!isQ && !df && ((!col && !src) || (!src && (!sh || FOTO_RE.test(col) || !isDlEnabled(sh, col)))))) return inp.removeAttribute('list');
+      const col = inp.dataset.col || '', sh = inp.dataset.sh || K?.cur || '', isNum = inp.type === 'number', df = inp.dataset.df || '', isQ = inp.id === 'q';
+      const key = isQ ? `q:${sh}` : df ? `df:${df}` : `${isNum ? 'n:' : ''}c:${sh}:${col}`;
+      if (!K?.db || !K?.u || inp.readOnly || inp.disabled || !/^(|text|search|tel|url|email|number)$/.test(inp.type) || (!isQ && !df && (!col || FOTO_RE.test(col) || !isDlEnabled(sh, col)))) return inp.removeAttribute('list');
       const sig = _dbSig(K.db); if (_sig !== sig) (_sig = sig, clearAcCache());
       _dl ||= document.body.appendChild(Object.assign(document.createElement('datalist'), { id: '_ac' }));
       if (inp.getAttribute('list') !== '_ac') inp.setAttribute('list', '_ac');
@@ -323,14 +324,10 @@
         if (isQ) { const idxs = vis(sh).map(x => cI(sh, x)).filter(i => i >= 0); for (const r of (K.db[sh] || [])) if (isUserVisible(r, sh)) for (const i of (idxs.length ? idxs : [0])) push([r], i); }
         else if (df) { if (df === 'u') push(K.db.users, 0); else if (df === 'kat') ['produk', 'kas', 'kontak'].forEach(s => push(K.db[s], cI(s, 'kategori'))); }
         else {
-          const p = src.indexOf(':'), a = p < 0 ? '' : src.slice(0, p), r = (p < 0 ? src : src.slice(p + 1)) || '0', idx0 = src ? -1 : cI(sh, col);
-          const tSh = (!src && sh !== 'produk' && ['idproduk', 'namaproduk'].includes(S2(col))) ? 'produk' : (idx0 >= 0 ? (resolveRef(col, idx0) || sh) : sh);
-          const tCol = src ? (/^\d+$/.test(r) ? +r : r) : (idx0 >= 0 && tSh === sh ? idx0 : col);
-          for (const sSh of (src ? (!a || a === '*' ? dbKeys : [a]) : [tSh])) {
-            const realSh = K.db[sSh] ? sSh : dbKeys.find(k => S2(k) === S2(sSh)), idx = realSh ? (typeof tCol === 'number' ? tCol : cI(realSh, tCol)) : -1;
-            const rc = realSh ? cols(realSh) : [], nI = cI(realSh, rc.find(c => /^(nama|judul|ket)/i.test(c))), qI = cI(realSh, rc.find(c => /^(stok|saldo|qty|jumlah)$/i.test(c)));
-            push(realSh && K.db[realSh], idx, (src || realSh === sh) ? null : (row, s) => realSh === 'kontak' ? kontakLabel(row) : `${(nI >= 0 && row[nI]) || s}${qI >= 0 && row[qI] !== undefined && row[qI] !== '' ? ` (${row[qI]})` : ''}`);
-          }
+          const idx0 = cI(sh, col), tSh = (sh !== 'produk' && ['idproduk', 'namaproduk'].includes(S2(col))) ? 'produk' : (idx0 >= 0 ? (resolveRef(col, idx0) || sh) : sh), tCol = idx0 >= 0 && tSh === sh ? idx0 : col;
+          const realSh = K.db[tSh] ? tSh : dbKeys.find(k => S2(k) === S2(tSh)), idx = realSh ? (typeof tCol === 'number' ? tCol : cI(realSh, tCol)) : -1;
+          const rc = realSh ? cols(realSh) : [], nI = cI(realSh, rc.find(c => /^(nama|judul|ket)/i.test(c))), qI = cI(realSh, rc.find(c => /^(stok|saldo|qty|jumlah)$/i.test(c)));
+          push(realSh && K.db[realSh], idx, realSh === sh ? null : (row, s) => realSh === 'kontak' ? kontakLabel(row) : `${(nI >= 0 && row[nI]) || s}${qI >= 0 && row[qI] !== undefined && row[qI] !== '' ? ` (${row[qI]})` : ''}`);
         }
         const opts = [...freq.values()].sort((a, b) => (b[1] - a[1]) || +(a[0] > b[0]) || -1).map(([v]) => `<option value="${esc(v)}">`);
         _ac.set(key, [opts.slice(0, 7).join(''), opts.slice(7).join('')]);
@@ -342,7 +339,7 @@
   }
 
   const queryRows = () => {
-    const rows = K.db[K.cur] || [], q = S2(dom.q.value).split(/\s+/).filter(Boolean), [pType, fk] = parentRel(K.cur), op = pType ? getOpenTrx(pType) : null, uNow = S2(K.u || 'admin'), res = [];
+    const rows = K.db[K.cur] || [], q = S2(dom.q.value).split(/\s+/).filter(Boolean), [pType, fk, op] = openParentOf(), uNow = S2(K.u || 'admin'), res = [];
     const pDateMap = (K.slice === 'stok_masuk' || K.slice === 'stok_keluar') ? (() => { const pt = K.slice === 'stok_masuk' ? 'pembelian' : 'penjualan'; return new Map((K.db[pt] || []).map(x => [S2(trxIdOf(pt, x)), cV(x, pt, 'date')])); })() : null;
     const passSlice = r => {
       if (!K.slice) return true;
@@ -463,15 +460,15 @@
     if (K.idx === -1 && getRoleRules().includes('wajiblokasi')) { const loc = qForm(GEO_RE); if (loc && !loc.value) fillGps(loc, true, 'here()'); }
     if (K.cur === 'produk') addFooter('gimg', 'gimg');
     if (K.cur === 'kontak' && hasRowIdx()) addFooter('kontak-trx', 'trx');
-    if (K.cur === 'produk' && hasRowIdx()) { addFooter('jual-prod', 'jual'); addFooter('beli-prod', 'beli'); addFooter('ecer-prod', 'ecer'); }
-    if (STOCK_SHEETS.includes(K.cur) && (findMasterProd(row, K.cur) || (K.prefill && findMasterProd([K.prefill.idproduk, '', '', K.prefill.namaproduk], 'produk')))) addFooter('edit-prod', 'edit produk');
+    if (K.cur === 'produk' && hasRowIdx()) [['jual-prod', 'jual'], ['beli-prod', 'beli'], ['ecer-prod', 'ecer']].forEach(([a, t]) => addFooter(a, t));
+    if (STOCK_SHEETS.includes(K.cur) && masterProdIdx(row, K.cur) >= 0) addFooter('edit-prod', 'edit produk');
     if (hasRowIdx()) { if (!isDraft) addFooter('dup-row', 'dup'); addFooter('del-row', K.conf === 'del' ? 'sure?' : 'del'); }
     renderNavFooters();
   };
 
   const renderList = isBulkEdit => {
     msg();
-    const [pType] = !isBulkEdit ? parentRel(K.cur) : [null], op = pType ? getOpenTrx(pType) : null, isCart = Boolean(pType && op);
+    const [pType, , op] = !isBulkEdit ? openParentOf() : [null], isCart = Boolean(pType && op);
     document.body.dataset.cart = isCart ? '1' : '0';
     if (isCart) {
       K.parent = { type: pType, id: op.id, open: true };
@@ -529,7 +526,7 @@
       if (idx === -1 && K.prefill) c.forEach((col, ci) => { if (K.prefill[col] != null) row[ci] = String(K.prefill[col]); });
       qForm().forEach(inp => { const ci = c.indexOf(inp.dataset.col); if (ci !== -1) row[ci] = inp.dataset.col === 'idkontak' ? resolveKontakId(inp.value) : inp.value.trim(); });
       if (sh !== 'produk' && c.some(k => ['idproduk', 'namaproduk'].includes(k))) { const mp = findMasterProd(row, sh); if (mp) ['idproduk', 'namaproduk', 'hargabeli', 'hargajual'].forEach(k => { const ci = c.indexOf(k); if (ci !== -1 && !row[ci]) row[ci] = cV(mp, 'produk', k); }); }
-      if (sh === 'skema') { row[0] = S2(row[0]); if (!row[0]) return msg('nama sheet wajib diisi'); [1, 2, 3, 4].forEach(i => { row[i] = String(row[i] || '').split(',').map(S2).filter(Boolean).join(','); }); if (row[5] !== undefined) row[5] = Object.entries(parseTp(row[5])).map(([k, v]) => `${k}:${v}`).join(','); if (!row[1]) return msg('kolom wajib diisi'); }
+      if (sh === 'skema') { row[0] = S2(row[0]); if (!row[0]) return msg('nama sheet wajib diisi'); [1, 2, 3, 4].forEach(i => { row[i] = String(row[i] || '').split(',').map(S2).filter(Boolean).join(','); }); if (row[5] !== undefined) row[5] = tpStr(parseTp(row[5])); if (!row[1]) return msg('kolom wajib diisi'); }
       if (row[0] && (K.db[sh] || []).some((r, i) => i !== idx && S2(r[0]) === S2(row[0]))) return msg('id sudah ada');
       const rules = getRoleRules(), valOf = k => row[c.indexOf(k)] || '', geoCol = c.find(k => GEO_RE.test(k)), fotoCol = c.find(k => /foto/i.test(k));
       if (sh === 'roles' && !valOf('hide')) return msg('kolom hide wajib diisi');
@@ -579,19 +576,19 @@
     'add-cart-item': () => go('form', K.cur, K.slice, -1), 'edit-cms': () => { setView('form', K.idx); render(); },
     'dl-cms-file': () => { const r = K.db.cms?.[K.idx] || [], data = cV(r, 'cms', 'file'), judul = cV(r, 'cms', 'judul') || 'berkas'; if (!data) return; /^https?:\/\//i.test(data) ? triggerLink(data) : /^data:/i.test(data) ? triggerLink(data, judul.replace(/\s+/g, '_')) : dl(data, `${judul}.txt`); },
     nav: b => { K.page = 1; go('list', b.dataset.s, b.dataset.slice || ''); }, add: () => { if (!NO_ADD.includes(K.cur) && hasAccess('add', K.cur)) go('form', K.cur, K.slice, -1); },
-    'edit-prod': () => { const r = hasRowIdx() ? K.db[K.cur]?.[K.idx] : null, mp = findMasterProd(r, K.cur) || (K.prefill && findMasterProd([K.prefill.idproduk, '', '', K.prefill.namaproduk], 'produk')); const pi = mp ? (K.db.produk || []).indexOf(mp) : -1; if (pi >= 0) go('form', 'produk', '', pi); },
+    'edit-prod': () => { const pi = masterProdIdx(hasRowIdx() ? K.db[K.cur]?.[K.idx] : null, K.cur); if (pi >= 0) go('form', 'produk', '', pi); },
     'kontak-trx': () => { if (hasRowIdx()) applyKontakToTrx(K.db.kontak?.[K.idx]); },
     'jual-prod': () => { if (hasRowIdx()) openProdForm(K.db.produk[K.idx], 'produk_jual'); }, 'beli-prod': () => { if (hasRowIdx()) openProdForm(K.db.produk[K.idx], 'produk_beli'); }, 'ecer-prod': () => { if (hasRowIdx()) openProdForm(K.db.produk[K.idx], 'ecer'); },
     'del-row': () => {
       if (K.conf !== 'del') { K.conf = 'del'; return render(); }
       const target = hasRowIdx() ? K.db[K.cur][K.idx] : null; if (!target) return;
       const id = isTrx() ? trxIdOf(K.cur, target) : (K.cur === 'kontak' ? (cV(target, 'kontak', 'idkontak') || target[0]) : target[0]), [pType, fk] = parentRel(K.cur), pid = pType ? (cV(target, K.cur, fk) || K.parent?.id) : null, delCicilJual = K.cur === 'cicil' ? cV(target, 'cicil', 'idpenjualan') : null;
-      K.idx = null; dropRows(K.cur, r => r === target);
+      dropRows(K.cur, r => r === target);
       if (K.cur === 'skema') { dropDynamicSheet(S2(id)); applySchemaTable(); syn(true); }
       if (isTrx() && id) dropTrxDeps(K.cur, id);
       if (K.cur === 'kontak' && id) ['penjualan', 'pembelian', 'cicil'].forEach(sh => { const ki = cI(sh, 'idkontak'); if (ki !== -1) (K.db[sh] || []).forEach(r => { if (S2(r[ki]) === S2(id)) { r[ki] = ''; save(r, sh, 1); } }); });
       if (pType && pid) syncTrx(pType, false, pid); if (delCicilJual) syncTrx('penjualan', true, delCicilJual);
-      persist(); K.prefill = null; setView('list', null); render();
+      persist(); go('list');
     },
     'dup-row': () => { if (hasRowIdx()) { const old = (K.db[K.cur][K.idx] || []).slice(); K.prefill = Object.fromEntries(cols().map((col, i) => [col, i === 0 ? genId() : (old[i] || '')])); setView('form', -1); render(); } },
     'pay-pas': () => { const t = getActiveTrx(), bayar = qForm('bayar'); if (bayar && t?.r) bayar.value = String(Math.max(0, trxNet(t.t, t.r) + N(cV(t.r, t.t, 'diskon')) - N(qForm('diskon')?.value || cV(t.r, t.t, 'diskon')))); },
@@ -601,7 +598,7 @@
     jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280; can.height = lines.length * lh + 4; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh + 2)); can.toBlob(blob => { if (!blob) return; const dlPng = () => triggerLink(URL.createObjectURL(blob), `nota_${Date.now()}.png`, true); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
     print: () => W.print(),
     'reset-db': async () => { if (K.conf !== 'reset-db') { K.conf = 'reset-db'; return msg('reset? klik lagi'); } K.conf = null; ['kv', 'mut'].forEach(st => idbWrite(st, s => s.clear())); K.shs.forEach(s => { K.db[s] = []; }); clearAcCache(); applySchemaTable(); L.vs = '[]'; persist(); render(); await syn(true); render(); },
-    'save-bulk': () => { const n = cols().length; dom.ls.querySelectorAll('[data-idx]').forEach(div => { const idx = parseInt(div.dataset.idx, 10); if (!isNaN(idx) && K.db[K.cur][idx]) { K.db[K.cur][idx] = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n)); save(K.db[K.cur][idx], K.cur, 1); } }); K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(true); setView('list', null); render(); },
+    'save-bulk': () => { const n = cols().length; dom.ls.querySelectorAll('[data-idx]').forEach(div => { const idx = parseInt(div.dataset.idx, 10); if (!isNaN(idx) && K.db[K.cur][idx]) { K.db[K.cur][idx] = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n)); save(K.db[K.cur][idx], K.cur, 1); } }); K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(true); go('list'); },
     grid: () => { K.grid = !K.grid; render(); }, dir: () => { K.dir = -K.dir; K.page = 1; render(); }, more: () => { K.page++; render(); },
     logout: () => { K.u = L.u = ''; K.parent = K.prev = null; clearAcCache(); persist(); go('dash'); },
     cam: () => dom.fCam.click(), pic: () => dom.fImg.click(), 'doc-upload': () => dom.fDoc.click(),
