@@ -1,4 +1,4 @@
-const CACHE = 'apex-v30', PAGE = './index.html';
+const CACHE = 'apex-v32', PAGE = './index.html';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.add(PAGE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('apex-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

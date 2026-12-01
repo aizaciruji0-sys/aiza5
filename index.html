@@ -19,9 +19,18 @@
     body[data-grid="1"] #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(130px,calc(20% - 4px))),1fr))}
     body[data-grid="1"] #list>div{flex-direction:column;align-items:flex-start;padding:4px}body[data-grid="1"] #list img{display:block;width:100%;height:85px;object-fit:cover;margin-bottom:4px}
     .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;width:100%;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}
-    #tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre;overflow-x:auto;font:13px/1.35 monospace;padding:8px}
-    @media print{@page{size:58mm auto;margin:0}html,body{width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}header,footer,#tools,#msg{display:none!important}#box-nota{display:block!important;width:58mm!important}#tape{width:58mm!important;max-width:58mm!important;min-height:auto;padding:1mm;white-space:pre;overflow:hidden;font:10px/1.25 monospace}}
-    @media print{body[data-inv="1"] @page{size:A5 landscape;margin:6mm}body[data-inv="1"],body[data-inv="1"] html{width:100%!important;max-width:100%!important}body[data-inv="1"] #box-nota,body[data-inv="1"] #tape{width:100%!important;max-width:100%!important;padding:4mm;font:11px/1.3 monospace}}
+    #tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre;overflow-x:auto;overflow-y:visible;font:13px/1.35 monospace;padding:8px}
+    body[data-inv="1"] #box-nota{position:fixed;inset:0 0 calc(var(--h) + var(--g) * 2 + env(safe-area-inset-bottom,0px)) 0;z-index:20;background:Canvas;color:CanvasText;overflow:auto}
+    body[data-inv="1"] #tape{width:100%;min-height:100%;height:auto;overflow:visible;font-family:'Courier New',Courier,monospace;line-height:1.2;padding:12px}
+    @media print{
+      header,footer,#tools,#msg{display:none!important}
+      #box-nota{display:block!important;position:static!important;inset:auto!important;z-index:auto!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+      #tape{width:100%!important;max-width:100%!important;min-width:0!important;min-height:auto!important;padding:0!important;white-space:pre!important;overflow:visible!important}
+      body:not([data-inv="1"]){@page{size:58mm auto;margin:0}width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}
+      body:not([data-inv="1"]) #box-nota,body:not([data-inv="1"]) #tape{width:58mm!important;max-width:58mm!important;padding:1mm!important;white-space:pre!important;font:9.5px/1.25 monospace}
+      body[data-inv="1"]{@page{size:A4 landscape;margin:6mm}width:auto!important;max-width:100%!important;margin:0!important;padding:0!important}
+      body[data-inv="1"] #tape{width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;white-space:pre!important;overflow:visible!important}
+    }
   </style>
   <script>try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}</script>
 </head>
@@ -50,7 +59,7 @@
   const W = window, L = localStorage, dom = Object.fromEntries(['h', 'q', 'msg', 'tools', 'scanBox:scan-box', 'scanVid:scan-vid', 'fCam:f-cam', 'fImg:f-img', 'fDoc:f-doc', 'fImp:f-imp', 'sh:sh-sel', 'st:st-sel', 'act:act-sel', 'fb:box-form', 'db:box-dash', 'ls:list', 'ft', 'tape', 'bn:box-nota'].map(s => { const [k, v] = s.split(':'); return [k, document.getElementById(v || k)]; }));
   let db = null, syncTimer = null, scanStream = null, scanTimer = null, scanRun = 0, seq = 0, chain = Promise.resolve(), pend = null, fitRaf = 0, _dl, _k = '', _full = 0, gasMode = false;
   const _ac = new Map();
-  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', isInv: false, slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
+  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', receiptFont: 0, isInv: false, slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
 
   const S2 = s => String(s ?? '').trim().toLowerCase(), Z = v => parseFloat(String(v ?? '').replace(/[^\d.-]/g, '')) || 0, N = v => Math.max(0, Z(v));
   const isSafeUrl = u => /^(https?:\/\/|data:(image|application|text)\/[a-zA-Z0-9.\-_+]+;base64,)/i.test(String(u || '').trim());
@@ -533,6 +542,16 @@
   const paidOf = (t, r) => N(cV(r, t, 'bayar')) + (t === 'penjualan' ? (K.db.cicil || []).reduce((s, c) => S2(cV(c, 'cicil', 'idpenjualan')) === S2(trxIdOf(t, r)) ? s + N(cV(c, 'cicil', 'jumlah')) : s, 0) : 0);
   const statusFor = (net, paid, kId) => net <= 0 ? 'draft' : paid >= net ? 'lunas' : kId ? 'piutang' : 'draft';
   const calcContactDebt = kId => kId ? (K.db.penjualan || []).reduce((sum, r) => (S2(cV(r, 'penjualan', 'idkontak')) === S2(kId) && isUserVisible(r, 'penjualan')) ? sum + Math.max(0, trxNet('penjualan', r) - paidOf('penjualan', r)) : sum, 0) : 0;
+  const getOpenTrx = t => { const uNow = S2(K.u || 'admin'), rows = K.db[t] || []; if (K.parent?.type === t && K.parent.open && K.parent.id) { const r = rows.find(x => S2(trxIdOf(t, x)) === S2(K.parent.id)); if (r && isOpenStatus(cV(r, t, 'status'))) return { type: t, id: trxIdOf(t, r), row: r }; } for (let i = rows.length - 1; i >= 0; i--) { const r = rows[i]; if (isOpenStatus(cV(r, t, 'status')) && (!cV(r, t, 'user') || S2(cV(r, t, 'user')) === uNow)) return { type: t, id: trxIdOf(t, r), row: r }; } return null; };
+  const ensureOpenTrx = t => { const ex = getOpenTrx(t); if (ex) return { type: t, id: ex.id, open: true }; const id = genId(), row = cols(t).map((col, i) => i === Math.max(0, cI(t, `id${t}`)) ? id : DATE_RE.test(col) ? today() : col === 'user' ? (K.u || 'admin') : col === 'status' ? 'draft' : ''); (K.db[t] = K.db[t] || []).push(row); save(row, t, 2); return { type: t, id, open: true }; };
+  const openParentOf = (sh = K.cur) => { const [pType, fk] = parentRel(sh); return pType ? [pType, fk, getOpenTrx(pType)] : [null, null, null]; };
+  const getActiveTrx = () => { const t = K.parent?.type; if (!t) return null; const idx = (K.db[t] || []).findIndex(x => S2(trxIdOf(t, x)) === S2(K.parent.id)); return idx >= 0 ? { t, r: K.db[t][idx], idx } : null; };
+  const syncTrx = (t, finalize = false, targetId = null) => {
+    const id = targetId || (K.parent?.type === t ? K.parent.id : null); if (!id) return;
+    const rows = K.db[t] || [], idx = rows.findIndex(r => S2(trxIdOf(t, r)) === S2(id)); if (idx < 0) return;
+    const r = rows[idx], sI = cI(t, 'status'), { items } = calcItems(t, id), net = trxNet(t, r), paid = paidOf(t, r), kId = cV(r, t, 'idkontak');
+    if (sI > -1) { const nextSt = (!finalize && isOpenStatus(r[sI])) ? 'draft' : (items.length ? statusFor(net, paid, kId) : 'draft'); if (r[sI] !== nextSt) { r[sI] = nextSt; save(r, t, 1); } }
+  };
 
   const formatNota = id => {
     const row = K.db.penjualan?.find(r => S2(trxIdOf('penjualan', r)) === S2(id));
@@ -556,79 +575,80 @@
     return lines.join('\n');
   };
 
-  const terbilang = n => {
-    n = Math.floor(Math.abs(Z(n)));
-    if (!n) return 'Nol Rupiah';
-    const w = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
-    const f = x => x < 12 ? w[x] : x < 20 ? f(x - 10) + ' Belas' : x < 100 ? f(Math.floor(x / 10)) + ' Puluh ' + f(x % 10) : x < 200 ? 'Seratus ' + f(x - 100) : x < 1000 ? f(Math.floor(x / 100)) + ' Ratus ' + f(x % 100) : x < 2000 ? 'Seribu ' + f(x - 1000) : x < 1e6 ? f(Math.floor(x / 1000)) + ' Ribu ' + f(x % 1000) : x < 1e9 ? f(Math.floor(x / 1e6)) + ' Juta ' + f(x % 1e6) : f(Math.floor(x / 1e9)) + ' Miliar ' + f(x % 1e9);
-    return f(n).replace(/\s+/g, ' ').trim() + ' Rupiah';
-  };
+  const invPos = v => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^\d.-]/g, '')); return n > 0 && n !== Infinity ? n : 0; };
+  const invFlat = v => String(v ?? '').replace(/[\r\n\t]+/g, ' ');
+  const invLongest = (rows, i, min) => rows.reduce((m, r) => Math.max(m, r[i].length), min);
 
-  const formatInvoice = (t, id) => {
+  const buildInvoiceData = (t, id) => {
     const row = K.db[t]?.find(r => S2(trxIdOf(t, r)) === S2(id));
-    if (!row) return '';
-    const val = k => cV(row, t, k), paid = paidOf(t, row), { raw, disc, items } = calcItems(t, id), gTot = trxNet(t, row), diff = paid - gTot, W = 76, store = getStore();
-    const kId = val('idkontak'), kr = findKontak(kId), stTxt = (val('status') || statusFor(gTot, paid, kId)).toUpperCase();
-    const cell = (s, w, r = false) => { const str = String(s ?? '').slice(0, w); return r ? str.padStart(w) : str.padEnd(w); };
-    const line = (l, r) => cell(l, 42) + ' | ' + cell(r, 31);
-    const hLine = (c = '-') => '+' + c.repeat(W - 2) + '+';
-    const box = txt => '| ' + cell(txt, W - 4) + ' |';
-    const out = [
-      hLine('='),
-      box(line(store.name, `INVOICE / KWITANSI ${t.toUpperCase()}`)),
-      box(line(store.sub || '-', `No. Faktur : ${id}`)),
-      box(line(`Telp: ${store.phone || '-'} | ${store.bank || '-'}`, `Tanggal    : ${val('date') || today()}   [${stTxt}]`)),
-      hLine('='),
-      box(line(`Kepada : ${kr ? (cV(kr, 'kontak', 'nama') || kId) : (kId || 'Umum')}`, `Kasir/Admin: ${val('user') || K.u || 'admin'}`)),
-      box(line(`Alamat : ${(kr && cV(kr, 'kontak', 'alamat')) || '-'}`, `Telp/HP    : ${(kr && cV(kr, 'kontak', 'hp')) || '-'}`)),
-      hLine('-'),
-      `| ${cell('NO', 3)} | ${cell('NAMA BARANG / URAIAN', 31)} | ${cell('QTY', 5, true)} | ${cell('HARGA', 11, true)} | ${cell('JUMLAH', 12, true)} |`,
-      hLine('-')
-    ];
-    if (!items.length) out.push(box('(tidak ada rincian barang)'));
-    items.forEach((it, i) => {
-      const nm = it.dU > 0 ? `${it.name} (-${fmtNum(it.dU)})` : it.name;
-      out.push(`| ${cell(i + 1, 3)} | ${cell(nm, 31)} | ${cell(it.q, 5, true)} | ${cell(fmtNum(it.eff), 11, true)} | ${cell(fmtNum(it.tot), 12, true)} |`);
-    });
-    out.push(hLine('-'));
-    const fDisk = N(val('diskon')), debt = t === 'penjualan' ? calcContactDebt(kId) : 0;
-    const sumRow = (lbl, v) => `${cell(lbl, 14)}: ${cell(fmtNum(v), 13, true)}`;
-    out.push(box(line(`Terbilang: ${terbilang(gTot).slice(0, 31)}`, sumRow('Subtotal', raw))));
-    if (terbilang(gTot).length > 31) out.push(box(line(`           ${terbilang(gTot).slice(31, 62)}`, disc > 0 ? sumRow('Diskon Item', -disc) : sumRow('Total Tagihan', gTot))));
-    else out.push(box(line(val('catatan') ? `Catatan  : ${val('catatan')}` : '', disc > 0 ? sumRow('Diskon Item', -disc) : sumRow('Total Tagihan', gTot))));
-    if (disc > 0) out.push(box(line(val('catatan') && terbilang(gTot).length > 31 ? `Catatan  : ${val('catatan')}` : '', sumRow('Total Tagihan', gTot))));
-    if (fDisk > 0) out.push(box(line('', sumRow('Diskon Faktur', -fDisk))));
-    out.push(box(line('', sumRow('Terbayar', paid))));
-    out.push(box(line(debt > 0 ? `Total Piutang Pelanggan: ${fmtNum(debt)}` : '', sumRow(diff >= 0 ? 'Kembali' : 'Sisa Tagihan', Math.abs(diff)))));
-    out.push(hLine('-'));
-    out.push(box(`   Penerima / Pelanggan,                                 Hormat Kami (${store.name}),`));
-    out.push(box(''));
-    out.push(box(`   ( ___________________ )                                 ( ___________________ )`));
-    out.push(hLine('='));
-    return out.join('\n');
-  };
-
-  const syncTrx = (t, forceStatus = false, explicitId = null) => {
-    const id = explicitId || K.parent?.id || (hasRowIdx() ? trxIdOf(t, K.db[t]?.[K.idx]) : null), r = id && K.db[t]?.find(x => S2(trxIdOf(t, x)) === S2(id));
-    if (!r) return;
-    const sI = cI(t, 'status');
-    if (sI > -1 && (forceStatus || r[sI] !== 'revisi')) r[sI] = statusFor(trxNet(t, r), paidOf(t, r), cV(r, t, 'idkontak'));
-    save(r, t, 1);
-  };
-
-  const getOpenTrx = t => {
-    if (!t) return null;
-    const rows = K.db[t] || [], u = S2(K.u || 'admin');
-    if (K.parent?.type === t) {
-      const r = rows.find(x => S2(trxIdOf(t, x)) === S2(K.parent.id));
-      if (r && isUserVisible(r, t) && (K.parent.open || (S2(cV(r, t, 'user')) === u && isOpenStatus(cV(r, t, 'status'))))) return { type: t, id: trxIdOf(t, r), row: r };
+    if (!row) return null;
+    const val = k => cV(row, t, k), { items } = calcItems(t, id), store = getStore(), kId = val('idkontak'), kr = findKontak(kId);
+    const fmt = v => v.toLocaleString('id-ID');
+    let subtotal = 0, itemDisc = 0;
+    const table = [['NO', 'NAMA BARANG / URAIAN', 'QTY', 'HARGA', 'JUMLAH']];
+    for (const it of items) {
+      const q = invPos(it.qty ?? it.q), p = invPos(it.harga ?? it.p), d = invPos(it.diskon ?? it.d);
+      const disc = it.dU !== undefined ? invPos(it.dU) * q : (d < p ? d * q : d), dU = q ? disc / q : 0;
+      const name = it.name ?? it.namaproduk ?? 'item';
+      subtotal += q * p;
+      itemDisc += disc;
+      table.push([String(table.length), invFlat(dU > 0 ? `${name} (-${fmt(dU)})` : name), String(q), fmt(Math.max(0, p - dU)), fmt(Math.max(0, q * p - disc))]);
     }
-    const r = rows.find(x => S2(cV(x, t, 'user')) === u && isOpenStatus(cV(x, t, 'status')));
-    return r ? { type: t, id: trxIdOf(t, r), row: r } : null;
+    const fDisk = invPos(val('diskon')), total = Math.max(0, subtotal - itemDisc - fDisk);
+    const bayar = invPos(paidOf(t, row)), diff = bayar - total;
+    const status = String(val('status') || (!total ? 'draft' : diff >= 0 ? 'lunas' : kId ? 'piutang' : 'draft')).toUpperCase();
+    const jenis = String(t || 'penjualan'), toko = String(store.name || 'TOKO');
+    const pair = r => r.map(invFlat);
+    const head = [
+      [toko, `INVOICE / KWITANSI ${jenis.toUpperCase()}`],
+      [store.sub || '-', `No. Faktur : ${id || trxIdOf(t, row) || '-'}`],
+      [`Telp: ${store.phone || '-'} | ${store.bank || '-'}`, `Tanggal    : ${val('date') || today()}`],
+      ['', `Status     : ${status}`]
+    ].map(pair);
+    const customer = [
+      [`Kepada : ${(kr && cV(kr, 'kontak', 'nama')) || kId || 'Umum'}`, `Kasir/Admin: ${val('user') || K.u || 'admin'}`],
+      [`Alamat : ${(kr && cV(kr, 'kontak', 'alamat')) || '-'}`, `Telp/HP    : ${(kr && cV(kr, 'kontak', 'hp')) || '-'}`]
+    ].map(pair);
+    const debt = jenis.toLowerCase() === 'penjualan' ? invPos(calcContactDebt(kId)) : 0;
+    const notes = [];
+    if (val('catatan')) notes.push(invFlat(`Catatan  : ${val('catatan')}`));
+    if (debt) notes.push(`Piutang  : ${fmt(debt)}`);
+    const sums = [
+      ['Subtotal', subtotal],
+      itemDisc > 0 && ['Diskon Item', -itemDisc],
+      fDisk && ['Diskon Faktur', -fDisk],
+      ['Total Tagihan', total],
+      ['Terbayar', bayar],
+      [diff >= 0 ? 'Kembali' : 'Sisa Tagihan', Math.abs(diff)]
+    ].filter(Boolean).map(([label, v]) => [label, fmt(v)]);
+    const wValue = invLongest(sums, 1, 18);
+    const footer = Array.from({ length: Math.max(notes.length, sums.length) }, (_, i) =>
+      [notes[i] || '', sums[i] ? `${sums[i][0].padEnd(14)}: ${sums[i][1].padStart(wValue)}` : '']);
+    const pairs = [...head, ...customer, ...footer];
+    const colR = invLongest(pairs, 1, 34);
+    const widths = [3, 0, 5, 11, 12].map((min, i) => invLongest(table, i, min));
+    const fixed = widths.reduce((a, b) => a + b) - widths[1] + 16;
+    const signer = invFlat(`Hormat Kami (${toko}),`);
+    const width = Math.max(89, invLongest(pairs, 0, 0) + colR + 7, fixed + widths[1], signer.length + 57);
+    widths[1] = width - fixed;
+    const line = c => '+' + c.repeat(width - 2) + '+';
+    const hr = line('-'), hr2 = line('=');
+    const box = txt => `| ${txt.padEnd(width - 4)} |`;
+    const duo = ([l, r]) => `| ${l.padEnd(width - colR - 7)} | ${r.padEnd(colR)} |`;
+    const tr = r => `| ${r.map((c, i) => i < 2 ? c.padEnd(widths[i]) : c.padStart(widths[i])).join(' | ')} |`;
+    const sign = (l, r) => box(('   ' + l).padEnd(53) + r);
+    const blank = '( ___________________ )';
+    const text = [
+      hr2, ...head.map(duo), hr2, ...customer.map(duo),
+      hr, tr(table[0]), hr,
+      ...(table.length > 1 ? table.slice(1).map(tr) : [box('(tidak ada rincian barang)')]),
+      hr, ...footer.map(duo), hr,
+      sign('Penerima / Pelanggan,', signer), box(''), sign(blank, blank), hr2
+    ].join('\n');
+    const fontPt = Math.floor(Math.min(10, 770 / (width * 0.6)) * 100) / 100;
+    return { text, fontPt, width };
   };
-  const openParentOf = (sh = K.cur) => { const [pType, fk] = parentRel(sh); return [pType, fk, pType ? getOpenTrx(pType) : null]; };
-  const getActiveTrx = () => { const [pType, , op] = openParentOf(); return op && K.idx === null ? { t: pType, r: op.row, idx: K.db[pType].indexOf(op.row) } : hasRowIdx() ? { t: K.cur, r: K.db[K.cur]?.[K.idx], idx: K.idx } : null; };
-  const ensureOpenTrx = pType => getOpenTrx(pType) || { type: pType, id: genId(), open: true };
+
   const hasDraftItems = t => { const ch = childOf(t), op = getOpenTrx(t); return Boolean(ch && op && K.db[ch]?.some(r => S2(cV(r, ch, fkCol(ch))) === S2(op.id))); };
   const dropRows = (sh, pred) => { K.db[sh] = (K.db[sh] || []).filter(r => pred(r) ? (syncMasterProduk(sh, r, null), save(r, sh, 0), false) : true); };
   const dropTrxDeps = (t, id) => { const ch = childOf(t), fk = fkCol(ch); if (ch) dropRows(ch, r => S2(cV(r, ch, fk)) === S2(id)); if (t === 'penjualan') dropRows('cicil', c => S2(cV(c, 'cicil', 'idpenjualan')) === S2(id)); };
@@ -692,7 +712,8 @@
       if (!isUserVisible(r, K.cur) || !passSlice(r)) continue;
       if (pType) {
         const fkVal = S2(cV(r, K.cur, fk));
-        if (op) { if (fkVal !== S2(op.id)) continue; const pUser = S2(cV(op.row, pType, 'user')); if (!K.parent?.open && pUser && pUser !== uNow) continue; }
+        if (K.parent?.type === pType && K.parent.open && K.parent.id) { if (fkVal !== S2(K.parent.id)) continue; }
+        else if (op) { if (fkVal !== S2(op.id)) continue; const pUser = S2(cV(op.row, pType, 'user')); if (pUser && pUser !== uNow) continue; }
         else { const pRow = K.db[pType]?.find(x => S2(trxIdOf(pType, x)) === fkVal); if (!pRow || S2(cV(pRow, pType, 'user')) !== uNow) continue; }
       }
       const extra = isTrx() ? ' ' + kontakName(cV(r, K.cur, 'idkontak')) : '';
@@ -866,18 +887,18 @@
 
   const renderList = isBulkEdit => {
     msg();
-    const [pType, , op] = !isBulkEdit ? openParentOf() : [null], isCart = Boolean(pType && op), isPrinter = K.cur === 'printer' && !isBulkEdit;
+    const [pType, , op] = !isBulkEdit ? openParentOf() : [null], selTrx = !isBulkEdit && pType && K.parent?.type === pType && K.parent.open ? getActiveTrx() : null, cartTrx = selTrx ? { type: selTrx.t, id: trxIdOf(selTrx.t, selTrx.r), row: selTrx.r } : op, isCart = Boolean(pType && cartTrx), isPrinter = K.cur === 'printer' && !isBulkEdit;
     const bleMap = isPrinter ? new Map((bleSnap.printers.length ? bleSnap : PrinterBLE.getState()).printers.map(p => [S2(p.id), p])) : null;
     if (isPrinter && bleSnap.status) msg(bleSnap.status);
     document.body.dataset.cart = isCart ? '1' : '0';
     if (isCart) {
-      K.parent = { type: pType, id: op.id, open: true };
-      const pIdx = (K.db[pType] || []).indexOf(op.row), pFormCols = fvis(pType).filter(col => hasAccess(col, pType));
-      addFooter('back', '<'); addFooter('add-cart-item', '+barang'); addFooter('cart-save-trx', 'simpan', pType); renderFormBlock(pType, op.row, pIdx, pFormCols); addFooter('pay-pas', 'pas', pType);
+      K.parent = { type: pType, id: cartTrx.id, open: true };
+      const pIdx = (K.db[pType] || []).indexOf(cartTrx.row), pFormCols = fvis(pType).filter(col => hasAccess(col, pType));
+      addFooter('back', '<'); addFooter('add-cart-item', '+barang'); addFooter('cart-save-trx', 'simpan', pType); renderFormBlock(pType, cartTrx.row, pIdx, pFormCols); addFooter('pay-pas', 'pas', pType);
       if (pType === 'penjualan') addFooter('show-nota', 'nota', pType);
       addFooter('show-inv', 'inv', pType);
       addFooter('cicil', 'cicil', pType); addFooter('cart-del-trx', K.conf === 'cart-del-trx' ? 'yakin?' : 'hapus', pType);
-      dom.fb.hidden = false; const { cogs, pot } = calcItems(pType, op.id), net = trxNet(pType, op.row);
+      dom.fb.hidden = false; const { cogs, pot } = calcItems(pType, cartTrx.id), net = trxNet(pType, cartTrx.row);
       msg(`total: ${fmtNum(net)}${hasAccess('profit', pType) ? ` | laba: ${fmtNum(pType === 'penjualan' ? (net - cogs) : (pot - net))}` : ''}`);
     }
     const c = cols(), vCols = vis(), rows = K.db[K.cur] || [], matched = queryRows(), vIdxs = c.map((col, i) => vCols.includes(col) ? i : -1).filter(i => i !== -1), eff = vIdxs.length ? vIdxs : [0], imgI = cI(K.cur, 'foto') !== -1 ? cI(K.cur, 'foto') : cI(K.cur, 'foto_url'), cmsFotoI = K.cur === 'cms' ? cI('cms', 'foto') : -1, limit = Math.min(K.page * 25, matched.length);
@@ -905,7 +926,7 @@
   };
 
   const renderNota = () => {
-    msg(); dom.tape.textContent = K.receiptRaw; addFooter('back', '<');
+    msg(); dom.tape.textContent = K.receiptRaw; dom.tape.style.fontSize = K.isInv && K.receiptFont ? `${K.receiptFont}pt` : ''; addFooter('back', '<');
     if (!K.isInv) addFooter('ble', 'cetak');
     addFooter('print-browser', 'print'); addFooter('jpg', 'gambar'); renderNavFooters();
   };
@@ -968,7 +989,7 @@
     if (isTrx(sh) && trxIdOf(sh, row)) { syncTrx(sh, true, trxIdOf(sh, row)); if (!isOpenStatus(cV(row, sh, 'status'))) K.parent = null; }
     if (sh === 'cicil' && cV(row, 'cicil', 'idpenjualan')) syncTrx('penjualan', true, cV(row, 'cicil', 'idpenjualan'));
     persist(); K.prefill = K.conf = null;
-    if (sh === 'penjualan' && trxIdOf(sh, row)) { K.isInv = false; K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); render(); }
+    if (sh === 'penjualan' && trxIdOf(sh, row)) { K.isInv = false; K.receiptFont = 0; K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); render(); }
     else if (sh === 'pembelian' || pType) go('list', 'produk', '', null, true);
     else go('list', sh);
   };
@@ -1015,8 +1036,8 @@
     'dup-row': () => { if (hasRowIdx()) { const old = (K.db[K.cur][K.idx] || []).slice(); K.prefill = Object.fromEntries(cols().map((col, i) => [col, i === 0 ? genId() : (old[i] || '')])); setView('form', -1); render(); } },
     'pay-pas': () => { const t = getActiveTrx(), bayar = qForm('bayar'); if (bayar && t?.r) bayar.value = String(Math.max(0, trxNet(t.t, t.r) + N(cV(t.r, t.t, 'diskon')) - N(qForm('diskon')?.value || cV(t.r, t.t, 'diskon')))); },
     cicil: () => { const t = getActiveTrx(); if (!t?.r) return; const pid = trxIdOf('penjualan', t.r); if (!pid) return; if (!K.shs.includes('cicil')) K.shs.push('cicil'); const rem = Math.max(0, trxNet('penjualan', t.r) - paidOf('penjualan', t.r)); K.cur = 'cicil'; K.prefill = { idpenjualan: pid, idkontak: cV(t.r, 'penjualan', 'idkontak'), date: today(), user: K.u || 'admin', jumlah: rem > 0 ? String(rem) : '' }; setView('form', -1); render(); },
-    'show-nota': () => { const pid = (K.cur === 'penjualan' && hasRowIdx()) ? trxIdOf('penjualan', K.db.penjualan[K.idx]) : (K.parent?.type === 'penjualan' ? K.parent.id : trxIdOf('penjualan', K.db.penjualan?.[0])); if (pid) { K.isInv = false; K.receiptRaw = formatNota(pid); setView('nota', null); render(); } },
-    'show-inv': () => { const t = isTrx() ? K.cur : (K.parent?.type || 'penjualan'), pid = (isTrx() && hasRowIdx()) ? trxIdOf(t, K.db[t][K.idx]) : (K.parent?.id || trxIdOf(t, K.db[t]?.[0])); if (pid) { K.isInv = true; K.receiptRaw = formatInvoice(t, pid); setView('nota', null); render(); } },
+    'show-nota': () => { const pid = (K.cur === 'penjualan' && hasRowIdx()) ? trxIdOf('penjualan', K.db.penjualan[K.idx]) : (K.parent?.type === 'penjualan' ? K.parent.id : trxIdOf('penjualan', K.db.penjualan?.[0])); if (pid) { K.isInv = false; K.receiptFont = 0; K.receiptRaw = formatNota(pid); setView('nota', null); render(); } },
+    'show-inv': () => { const t = isTrx() ? K.cur : (K.parent?.type || 'penjualan'), pid = (isTrx() && hasRowIdx()) ? trxIdOf(t, K.db[t][K.idx]) : (K.parent?.id || trxIdOf(t, K.db[t]?.[0])); const inv = pid && buildInvoiceData(t, pid); if (inv) { K.isInv = true; K.receiptRaw = inv.text; K.receiptFont = inv.fontPt; setView('nota', null); render(); } },
     ble: async () => { if (!K.receiptRaw) return; try { await PrinterBLE.cetak(K.receiptRaw); msg('tercetak'); } catch (e) { msg(e?.message || 'gagal cetak'); } },
     'print-browser': () => W.print(),
     'ble-add': async () => { try { const e = await PrinterBLE.tambah(); savePrinterRow(e.id, e.name, true); render(); msg(`terhubung: ${e.name}`); } catch (e) { if (e?.name !== 'NotFoundError') msg(e?.message || 'gagal tambah printer'); } },
