@@ -1013,7 +1013,7 @@
   const finishAuth = u => { K.u = L.u = u; K.parent = K.prev = null; clearAcDom(true); syncPrinterRows(); persist(); syn(); go('dash'); msg(); };
   const actions = {
     eye: b => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; },
-    closemsg: () => { K.conf = null; msg(); }, refresh: async () => { await syn(); render(); }, scan: startScan, 'stop-scan': stopScan,
+    closemsg: () => { K.conf = null; msg(); }, refresh: async () => { await syn(); applySchemaTable(); persist(); render(); }, scan: startScan, 'stop-scan': stopScan,
     login: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('pengguna wajib'); return withUser(u, f => { if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('sandi salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { addUser('admin', 'admin', 'admin'); finishAuth('admin'); } else msg('tidak terdaftar'); }); },
     reg: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('pengguna wajib'); return withUser(u, f => { if (f) return msg('sudah ada'); addUser(u, 'user', p); finishAuth(u); }); },
     bypass: () => withUser('admin', f => { if (!f) addUser('admin', 'admin', 'admin'); finishAuth('admin'); }),
