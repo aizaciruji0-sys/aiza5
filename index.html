@@ -388,9 +388,7 @@
       rows.forEach(p => p?.id && upsert(p.id, p.name));
       if (!navigator.bluetooth) {
         const pref = rows.find(p => p.aktif && state.has(p.id))?.id;
-        if (pref) setAktif(pref);
-        if (!aktifId && state.size) setAktif(state.keys().next().value);
-        if (!state.has(aktifId)) setAktif('');
+        setAktif(pref || '');
         return emit('Browser tidak mendukung Web Bluetooth.', new Error('UNSUPPORTED'));
       }
       if (typeof navigator.bluetooth.getDevices === 'function') {
@@ -407,10 +405,9 @@
         }
       }
       const pref = rows.find(p => p.aktif && state.has(p.id))?.id;
-      if (pref) setAktif(pref);
-      if (!aktifId && state.size) setAktif(state.keys().next().value);
-      if (!state.has(aktifId)) setAktif('');
+      setAktif(pref || '');
       if (!state.size) return emit('Belum ada printer Bluetooth.');
+      if (!aktifId) return emit('Tidak ada printer aktif (isi kolom aktif: ya).');
       state.forEach(e => e.device && pantauDanSambungkan(e));
       const aktif = state.get(aktifId);
       emit(aktif && !aktif.device ? `"${aktif.name}" butuh aktivasi ulang.` : 'Siap.');
@@ -432,7 +429,14 @@
       setAktif(id);
       const e = state.get(aktifId);
       if (!e) { emit('Tidak ada printer dipilih.'); return null; }
-      if (!e.device) { emit(`"${e.name}" butuh aktivasi ulang.`); return e; }
+      if (!e.device) {
+        if (typeof navigator.bluetooth?.getDevices === 'function') {
+          const devs = await navigator.bluetooth.getDevices().catch(() => []);
+          const found = devs.find(d => d.id === e.id || (e.name && d.name && S2(d.name) === S2(e.name)));
+          if (found) upsert(e.id, found.name || e.name, found);
+        }
+        if (!e.device) return tambah();
+      }
       emit(`Menghubungkan ke ${e.name}...`);
       await hubungkanGATT(e);
       if (seq === switchSeq && aktifId === e.id) emit(`Aktif: ${e.name}`);
@@ -450,8 +454,16 @@
     }
     async function cetak(payload, chunkSize = 50) {
       if (isPrinting) throw new Error('Proses cetak sedang berjalan.');
-      const e = state.get(aktifId);
+      let e = state.get(aktifId);
       if (!e) throw new Error('Pilih atau tambahkan printer dahulu.');
+      if (!e.device) {
+        if (typeof navigator.bluetooth?.getDevices === 'function') {
+          const devs = await navigator.bluetooth.getDevices().catch(() => []);
+          const found = devs.find(d => d.id === e.id || (e.name && d.name && S2(d.name) === S2(e.name)));
+          if (found) upsert(e.id, found.name || e.name, found);
+        }
+        if (!e.device) e = await tambah();
+      }
       const step = Math.max(1, Number(chunkSize) || 50);
       isPrinting = true;
       emit(`Mencetak ke ${e.name}...`);
