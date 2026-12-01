@@ -18,17 +18,19 @@
     body[data-cart="1"] #list{min-height:calc(100dvh - 170px);max-height:calc(100dvh - 170px);align-content:start;overflow-y:auto}
     body[data-grid="1"] #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(130px,calc(20% - 4px))),1fr))}
     body[data-grid="1"] #list>div{flex-direction:column;align-items:flex-start;padding:4px}body[data-grid="1"] #list img{display:block;width:100%;height:85px;object-fit:cover;margin-bottom:4px}
-    .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;width:100%;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}#tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre-wrap;font:13px/1.35 monospace;padding:8px}
-    @media print{body{padding:0}header,footer,#tools,#msg{display:none!important}#tape{width:58mm!important;min-height:auto;padding:0;font:12px/1.25 monospace}}
+    .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;width:100%;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}
+    #tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre;overflow-x:auto;font:13px/1.35 monospace;padding:8px}
+    @media print{@page{size:58mm auto;margin:0}html,body{width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}header,footer,#tools,#msg{display:none!important}#box-nota{display:block!important;width:58mm!important}#tape{width:58mm!important;max-width:58mm!important;min-height:auto;padding:1mm;white-space:pre;overflow:hidden;font:var(--pf,11px)/1.25 monospace}}
+    @media print{body[data-inv="1"] @page{size:A5 landscape;margin:6mm}body[data-inv="1"],body[data-inv="1"] html{width:100%!important;max-width:100%!important}body[data-inv="1"] #box-nota,body[data-inv="1"] #tape{width:100%!important;max-width:100%!important;padding:4mm;font:11px/1.3 monospace}}
   </style>
   <script>try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}</script>
 </head>
 <body>
-  <header id="h"><button data-a="menu">≡</button><input type="search" id="q" placeholder="Cari..."><button data-a="refresh">↻</button><button data-a="scan">📷</button><button data-a="add">add</button></header>
+  <header id="h"><button data-a="menu">≡</button><input type="search" id="q" placeholder="cari..."><button data-a="refresh">↻</button><button data-a="scan">📷</button><button data-a="add">tambah</button></header>
   <p id="msg" data-a="closemsg" hidden></p>
-  <div id="scan-box" hidden><video id="scan-vid" autoplay playsinline muted></video><button data-a="stop-scan">✕ Tutup Scanner</button></div>
+  <div id="scan-box" hidden><video id="scan-vid" autoplay playsinline muted></video><button data-a="stop-scan">✕ tutup</button></div>
   <main>
-    <div id="tools"><select id="sh-sel" data-a="sh-sel"></select><select id="st-sel" data-a="st-sel"></select><button data-a="dir">^</button><button data-a="grid">#</button><select id="act-sel" data-a="act-sel"><option value="" disabled selected>act</option><option value="edit">edit</option><option value="tsv">tsv export</option><option value="imp">import</option><option value="clear">clear</option></select></div>
+    <div id="tools"><select id="sh-sel" data-a="sh-sel"></select><select id="st-sel" data-a="st-sel"></select><button data-a="dir">^</button><button data-a="grid">#</button><select id="act-sel" data-a="act-sel"><option value="" disabled selected>aksi</option><option value="edit">ubah</option><option value="tsv">ekspor</option><option value="imp">impor</option><option value="clear">hapus</option></select></div>
     <div id="box-form"></div><div id="box-dash"></div><div id="box-nota"><pre id="tape"></pre></div><div id="list"></div>
   </main>
   <footer id="ft"></footer>
@@ -38,17 +40,17 @@
   const HARD = {
     d1Url: 'https://aiza5.aizaciruji0.workers.dev', gasUrl: 'https://script.google.com/macros/s/AKfycbzaLGQzwe3hoGekhRpMXgg3KOFA2YCdW5jvu5AY4LEoJGWgoXx-_jtz_GgMybDWxKKq/exec',
     store: { name: 'TB. AIZA CIRUJI', sub: 'Jl. Raya Saketi-Bayah', phone: '08787 117 6447', bank: 'BRI 0166 0113 7004 507', footer: 'Terima kasih' },
-    shs: ['penjualan', 'produk_jual', 'produk', 'pembelian', 'produk_beli', 'kas', 'kontak', 'cicil', 'ecer', 'users', 'roles', 'cms', 'absen', 'toko', 'skema'],
-    cols: { penjualan: ['idpenjualan', 'user', 'date', 'bayar', 'catatan', 'diskon', 'idkontak', 'lokasi', 'foto', 'status'], produk_jual: ['idprodukjual', 'idpenjualan', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], produk: ['idproduk', 'subkategori', 'kategori', 'namaproduk', 'hargabeli', 'hargajual', 'stok', 'foto'], pembelian: ['idpembelian', 'user', 'date', 'bayar', 'catatan', 'idkontak', 'lokasi', 'foto', 'status'], produk_beli: ['idprodukbeli', 'idpembelian', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty'], kas: ['idkas', 'user', 'date', 'kategori', 'masuk', 'keluar', 'uraian', 'foto'], kontak: ['idkontak', 'user', 'kategori', 'nama', 'alamat', 'hp', 'lokasi', 'foto'], cicil: ['idcicil', 'idpenjualan', 'user', 'date', 'jumlah', 'catatan', 'idkontak'], ecer: ['idecer', 'date', 'user', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], users: ['user', 'password', 'role'], roles: ['role', 'hide', 'validasi'], cms: ['idcms', 'date', 'user', 'judul', 'kategori', 'foto', 'file', 'status', 'konten'], absen: ['idabsen', 'user', 'date', 'tipe', 'jam', 'lokasi', 'foto', 'catatan'], toko: ['id', 'name', 'sub', 'phone', 'bank', 'footer'], skema: ['sheet', 'cols', 'vis', 'form', 'datalist', 'type'] },
-    vis: { penjualan: ['date', 'idkontak', 'status', 'user'], produk_jual: ['namaproduk', 'qty', 'hargajual'], produk: ['namaproduk', 'stok', 'hargajual'], pembelian: ['date', 'idkontak', 'status', 'user'], produk_beli: ['namaproduk', 'qty', 'hargabeli'], kas: ['date', 'kategori', 'uraian', 'masuk', 'keluar'], kontak: ['nama', 'hp', 'kategori'], cicil: ['date', 'idpenjualan', 'jumlah'], ecer: ['date', 'namaproduk', 'qty'], users: ['user', 'role'], roles: ['role', 'hide'], cms: ['judul', 'kategori', 'status'], absen: ['date', 'user', 'tipe', 'jam'], toko: ['id', 'name', 'phone'], skema: ['sheet', 'cols', 'vis', 'datalist', 'type'] },
-    dl: { penjualan: ['idkontak', 'bayar'], pembelian: ['idkontak', 'bayar'], produk_jual: ['idproduk', 'namaproduk'], produk_beli: ['idproduk', 'namaproduk'], ecer: ['idproduk', 'namaproduk'], cicil: ['idpenjualan', 'idkontak'], kas: ['kategori'], produk: ['kategori', 'subkategori'], kontak: ['kategori'] },
-    tp: { penjualan: { date: 'date', bayar: 'number', diskon: 'number', catatan: 'textarea' }, produk_jual: { hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, produk: { hargabeli: 'number', hargajual: 'number', stok: 'number' }, pembelian: { date: 'date', bayar: 'number', catatan: 'textarea' }, produk_beli: { hargabeli: 'number', hargajual: 'number', qty: 'number' }, kas: { date: 'date', masuk: 'number', keluar: 'number', uraian: 'textarea' }, kontak: { alamat: 'textarea', hp: 'tel' }, cicil: { date: 'date', jumlah: 'number', catatan: 'textarea' }, ecer: { date: 'date', hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, users: { password: 'password' }, roles: { hide: 'textarea', validasi: 'textarea' }, cms: { date: 'date', konten: 'textarea' }, absen: { date: 'date', jam: 'time', catatan: 'textarea' } }
+    shs: ['penjualan', 'produk_jual', 'produk', 'pembelian', 'produk_beli', 'kas', 'kontak', 'cicil', 'ecer', 'users', 'roles', 'cms', 'absen', 'printer', 'toko', 'skema'],
+    cols: { penjualan: ['idpenjualan', 'user', 'date', 'bayar', 'catatan', 'diskon', 'idkontak', 'koordinat', 'foto', 'status'], produk_jual: ['idprodukjual', 'idpenjualan', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], produk: ['idproduk', 'subkategori', 'kategori', 'namaproduk', 'hargabeli', 'hargajual', 'stok', 'foto'], pembelian: ['idpembelian', 'user', 'date', 'bayar', 'catatan', 'idkontak', 'koordinat', 'foto', 'status'], produk_beli: ['idprodukbeli', 'idpembelian', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty'], kas: ['idkas', 'user', 'date', 'kategori', 'masuk', 'keluar', 'uraian', 'foto'], kontak: ['idkontak', 'user', 'kategori', 'nama', 'alamat', 'hp', 'koordinat', 'foto'], cicil: ['idcicil', 'idpenjualan', 'user', 'date', 'jumlah', 'catatan', 'idkontak'], ecer: ['idecer', 'date', 'user', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], users: ['user', 'password', 'role'], roles: ['role', 'hide', 'validasi', 'jammasuk', 'jampulang', 'alamat', 'koordinat'], cms: ['idcms', 'date', 'user', 'judul', 'kategori', 'foto', 'file', 'status', 'konten'], absen: ['idabsen', 'user', 'date', 'tipe', 'jam', 'koordinat', 'foto', 'catatan'], printer: ['idprinter', 'nama', 'role', 'platform', 'aktif'], toko: ['id', 'name', 'sub', 'phone', 'bank', 'footer'], skema: ['sheet', 'cols', 'vis', 'form', 'datalist', 'type'] },
+    vis: { penjualan: ['date', 'idkontak', 'status', 'user'], produk_jual: ['namaproduk', 'qty', 'hargajual'], produk: ['namaproduk', 'stok', 'hargajual'], pembelian: ['date', 'idkontak', 'status', 'user'], produk_beli: ['namaproduk', 'qty', 'hargabeli'], kas: ['date', 'kategori', 'uraian', 'masuk', 'keluar'], kontak: ['nama', 'hp', 'kategori'], cicil: ['date', 'idpenjualan', 'jumlah'], ecer: ['date', 'namaproduk', 'qty'], users: ['user', 'role'], roles: ['role', 'jammasuk', 'jampulang', 'alamat', 'hide'], cms: ['judul', 'kategori', 'status'], absen: ['date', 'user', 'tipe', 'jam'], printer: ['nama', 'role', 'platform', 'aktif'], toko: ['id', 'name', 'phone'], skema: ['sheet', 'cols', 'vis', 'datalist', 'type'] },
+    dl: { penjualan: ['idkontak', 'bayar'], pembelian: ['idkontak', 'bayar'], produk_jual: ['idproduk', 'namaproduk'], produk_beli: ['idproduk', 'namaproduk'], ecer: ['idproduk', 'namaproduk'], cicil: ['idpenjualan', 'idkontak'], kas: ['kategori'], produk: ['kategori', 'subkategori'], kontak: ['kategori'], absen: ['tipe'], printer: ['role', 'platform', 'aktif'] },
+    tp: { penjualan: { date: 'date', bayar: 'number', diskon: 'number', catatan: 'textarea' }, produk_jual: { hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, produk: { hargabeli: 'number', hargajual: 'number', stok: 'number' }, pembelian: { date: 'date', bayar: 'number', catatan: 'textarea' }, produk_beli: { hargabeli: 'number', hargajual: 'number', qty: 'number' }, kas: { date: 'date', masuk: 'number', keluar: 'number', uraian: 'textarea' }, kontak: { alamat: 'textarea', hp: 'tel' }, cicil: { date: 'date', jumlah: 'number', catatan: 'textarea' }, ecer: { date: 'date', hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, users: { password: 'password' }, roles: { hide: 'textarea', validasi: 'textarea', jammasuk: 'time', jampulang: 'time', alamat: 'textarea' }, cms: { date: 'date', konten: 'textarea' }, absen: { date: 'date', jam: 'time', catatan: 'textarea' } }
   };
   const tpStr = o => Object.entries(o || {}).map(([k, v]) => `${k}:${v}`).join(','), parseTp = v => Object.fromEntries(String(v || '').split(',').map(x => x.split(':').map(y => y.trim().toLowerCase())).filter(([k, t]) => k && t));
   const W = window, L = localStorage, dom = Object.fromEntries(['h', 'q', 'msg', 'tools', 'scanBox:scan-box', 'scanVid:scan-vid', 'fCam:f-cam', 'fImg:f-img', 'fDoc:f-doc', 'fImp:f-imp', 'sh:sh-sel', 'st:st-sel', 'act:act-sel', 'fb:box-form', 'db:box-dash', 'ls:list', 'ft', 'tape', 'bn:box-nota'].map(s => { const [k, v] = s.split(':'); return [k, document.getElementById(v || k)]; }));
   let db = null, syncTimer = null, scanStream = null, scanTimer = null, scanRun = 0, seq = 0, chain = Promise.resolve(), pend = null, fitRaf = 0, _dl, _k = '', _full = 0, gasMode = false;
-  const _ac = new Map(), clearAcCache = () => (_ac.clear(), _dl && (_dl.textContent = ''), _k = '', _full = 0);
-  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
+  const _ac = new Map();
+  const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', isInv: false, slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
 
   const S2 = s => String(s ?? '').trim().toLowerCase(), Z = v => parseFloat(String(v ?? '').replace(/[^\d.-]/g, '')) || 0, N = v => Math.max(0, Z(v));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -58,27 +60,28 @@
   const REL = { penjualan: ['produk_jual', 'idpenjualan'], pembelian: ['produk_beli', 'idpembelian'], produk_jual: ['penjualan', 'idpenjualan'], produk_beli: ['pembelian', 'idpembelian'], cicil: ['penjualan', 'idpenjualan'] };
   const isTrx = (s = K.cur) => s === 'penjualan' || s === 'pembelian', parentRel = (s = K.cur) => !isTrx(s) && REL[s] ? REL[s] : [null, null], childOf = s => isTrx(s) ? REL[s][0] : null, fkCol = s => REL[s]?.[1] || null;
   const trxIdOf = (t, r) => cV(r, t, `id${t}`) || r?.[0] || '', isOpenStatus = st => ['draft', 'revisi'].includes(S2(st)), hasRowIdx = () => typeof K.idx === 'number' && K.idx >= 0;
-  const STOCK_SHEETS = ['produk_jual', 'produk_beli', 'ecer'], NO_ADD = ['penjualan', 'pembelian', 'produk_jual', 'produk_beli', 'cicil', 'ecer'], EXEMPT = ['back', 'menu', 'q', 'dir', 'grid', 'closemsg', 'more', 'reset-db', 'add', 'df-today', 'df-clear', 'login', 'reg', 'bypass', 'v-dash', 'v-kas', 'v-shop', 'logout', 'scan', 'stop-scan', 'theme', 'refresh'];
-  const GEO_RE = /alamat|lokasi/i, DATE_RE = /date|tanggal/i, FOTO_RE = /foto|file/i;
+  const STOCK_SHEETS = ['produk_jual', 'produk_beli', 'ecer'], NO_ADD = ['penjualan', 'pembelian', 'produk_jual', 'produk_beli', 'cicil', 'ecer'], EXEMPT = ['back', 'menu', 'q', 'dir', 'grid', 'closemsg', 'more', 'reset-db', 'add', 'df-today', 'df-clear', 'login', 'reg', 'bypass', 'v-dash', 'v-kas', 'v-shop', 'logout', 'scan', 'stop-scan', 'theme', 'refresh', 'ble', 'ble-add', 'browser-add', 'printer-del', 'printer-test', 'printer-pick', 'print-browser', 'show-inv'];
+  const GEO_RE = /koordinat/i, DATE_RE = /date|tanggal/i, FOTO_RE = /foto|file/i;
   const genId = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => (b % 36).toString(36)).join(''); };
-  const fmtNum = n => Z(n).toLocaleString('id-ID'), today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), msg = t => { dom.msg.hidden = !t; dom.msg.textContent = t || ''; };
+  const fmtNum = n => Z(n).toLocaleString('id-ID'), nowLoc = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(), today = () => nowLoc().slice(0, 10), nowTime = () => nowLoc().slice(11, 16), msg = t => { dom.msg.hidden = !t; dom.msg.textContent = t || ''; };
   const getTheme = () => L.theme || (W.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const applyTheme = t => { document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#000' : '#fff'); };
   const qForm = sel => { const all = [...dom.fb.querySelectorAll('[data-col]')]; return sel instanceof RegExp ? all.find(i => sel.test(i.dataset.col)) : sel ? all.find(i => i.dataset.col === sel) : all; };
   const triggerLink = (u, name = '', rev = false) => { if (!name) return W.open(u, '_blank', 'noopener,noreferrer'); const a = Object.assign(document.createElement('a'), { href: u, download: name }); document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); if (rev) URL.revokeObjectURL(u); }, 400); };
   const dl = (txt, name, mime = 'text/plain;charset=utf-8') => triggerLink(URL.createObjectURL(new Blob([txt], { type: mime })), name, true);
-  const fillGps = (inp, hi = false, fallback = '') => { if (inp && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!hi || !inp.value) inp.value = `${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; }, () => fallback ? (inp.value = fallback) : msg('gps err'), { enableHighAccuracy: !hi, timeout: hi ? 4000 : 5000 }); };
+  const fillGps = (inp, hi = false, fallback = '') => { if (inp && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!hi || !inp.value) inp.value = `${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; }, () => fallback ? (inp.value = fallback) : msg('gagal gps'), { enableHighAccuracy: !hi, timeout: hi ? 4000 : 5000 }); };
   const fitButtons = () => document.querySelectorAll('button').forEach(b => { if (b.hidden || !b.clientWidth) return; b.style.fontSize = b.style.whiteSpace = ''; const r = Math.min(1, (b.clientWidth - 8) / Math.max(1, b.scrollWidth - 8)); if (r < 1) b.style.fontSize = Math.max(9, Math.floor(14 * r)) + 'px'; if (b.scrollWidth > b.clientWidth) { b.style.whiteSpace = 'normal'; b.style.overflowWrap = 'anywhere'; if (b.scrollHeight > b.clientHeight) b.style.fontSize = '9px'; } });
 
+  const clearAcDom = (dropCache = false) => { if (dropCache) _ac.clear(); if (_dl) _dl.textContent = ''; _k = ''; _full = 0; dom.fb?.querySelectorAll('input[list="_ac"]').forEach(i => i.removeAttribute('list')); };
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('apex_sync') : { postMessage() {}, onmessage: null };
   const idxOfRow = (sh, row) => row ? (K.db[sh] || []).findIndex(r => S2(r[0]) === S2(row[0])) : -1;
   const isDirty = () => qForm().some(i => i.value !== i.defaultValue);
   const safeRender = () => { const ae = document.activeElement; if (K.u && K.idx === null && K.v !== 'edit' && K.v !== 'nota' && !dom.fb.contains(ae) && !dom.db.contains(ae) && !isDirty()) render(); };
   const applyData = () => {
-    clearAcCache(); applySchemaTable();
+    clearAcDom(true); applySchemaTable(); syncPrinterRows();
     if (!hasRowIdx()) return safeRender();
     const old = String(K.row), i = idxOfRow(K.cur, K.row);
-    if (i < 0) { go('list'); return msg('data sudah dihapus / diubah ID-nya'); }
+    if (i < 0) { go('list'); return msg('data hilang'); }
     K.idx = i; K.row = K.db[K.cur][i];
     if (String(K.row) !== old && !K.prefill && !isDirty() && !dom.fb.contains(document.activeElement)) render();
   };
@@ -92,10 +95,10 @@
     } catch { cb?.(); }
   }
   const idbRead = (st, k) => new Promise(res => { if (!db) return res(k !== undefined ? null : []); try { const s = db.transaction(st, 'readonly').objectStore(st), r = k !== undefined ? s.get(k) : s.getAll(); r.onsuccess = () => res(r.result ?? (k !== undefined ? null : [])); r.onerror = () => res(k !== undefined ? null : []); } catch { res(k !== undefined ? null : []); } });
-  const idbWrite = (st, fn, done) => { const fail = () => msg('gagal simpan lokal'); if (!db) return fail(); try { const tx = db.transaction(st, 'readwrite'); tx.oncomplete = () => done?.(); tx.onabort = fail; fn(tx.objectStore(st)); } catch { fail(); } };
+  const idbWrite = (st, fn, done) => { const fail = () => msg('gagal simpan'); if (!db) return fail(); try { const tx = db.transaction(st, 'readwrite'); tx.oncomplete = () => done?.(); tx.onabort = fail; fn(tx.objectStore(st)); } catch { fail(); } };
 
   function save(row, tn = K.cur, y = 2) {
-    clearAcCache();
+    clearAcDom(true);
     idbWrite('mut', s => s.put({ i: Date.now().toString(36) + (seq = (seq + 1) % 46656).toString(36).padStart(3, '0') + Math.random().toString(36).slice(2, 5), tn, y, r: Array.isArray(row) ? row.slice() : Object.values(row) }));
     clearTimeout(syncTimer); syncTimer = setTimeout(() => syn(false, true), 450);
   }
@@ -110,7 +113,10 @@
     if (p.a === 'sync_gas') { const d1 = await callUrl(HARD.d1Url, p); if (d1) { gasMode = false; L.removeItem('gasDirty'); return d1; } return { ok: false }; }
     const d1 = await callUrl(HARD.d1Url, p);
     if (d1) {
-      if (gasMode || L.gasDirty) { gasMode = false; L.removeItem('gasDirty'); if (p.a !== 'manifest') callUrl(HARD.d1Url, { a: 'sync_gas', u: p.u, tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl }); }
+      if (gasMode || L.gasDirty) {
+        const rec = await callUrl(HARD.d1Url, { a: 'sync_gas', u: p.u, tn: K.shs, cols: K.cols, gasUrl: HARD.gasUrl });
+        if (rec) { gasMode = false; L.removeItem('gasDirty'); }
+      }
       return d1;
     }
     const gas = await callUrl(HARD.gasUrl, p, false);
@@ -154,8 +160,7 @@
   }
 
   async function runSync(force, bg) {
-    if (!navigator.onLine || !db) { if (!bg) msg('offline'); return false; }
-    if (!bg) msg('sync...');
+    if (!navigator.onLine || !db) { if (!bg) msg('luring'); return false; }
     try {
       let ver = []; try { ver = JSON.parse(L.vs || '[]'); } catch {}
       const { sent, stale } = await pushQueue(ver);
@@ -177,14 +182,13 @@
               (x.del || []).forEach(id => map.delete(S2(id))); got.forEach(r => map.set(S2(r[0]), r)); map.delete(''); K.db[name] = [...map.values()];
             });
             if (force && Array.isArray(m.shs)) K.shs.forEach(s => { if (!m.shs.includes(s) && !HARD.shs.includes(s)) K.db[s] = []; });
-            if (!bg) msg();
             applyData(); persist(JSON.stringify(ver));
           }
         }
       }
-      if (dom.msg.textContent === 'sync...' || dom.msg.textContent === 'offline' || dom.msg.textContent === 'gas backup') msg(gasMode ? 'gas backup' : '');
+      if (dom.msg.textContent === 'luring' || dom.msg.textContent === 'cadangan') msg(gasMode ? 'cadangan' : '');
       return true;
-    } catch { msg('offline'); return false; }
+    } catch { if (!bg) msg('luring'); return false; }
   }
 
   function applySchemaTable() {
@@ -208,10 +212,11 @@
   }
 
   const getStore = () => { const r = K.db.toko?.[0] || []; return Object.fromEntries(['name', 'sub', 'phone', 'bank', 'footer'].map(k => [k, cV(r, 'toko', k) || HARD.store[k] || ''])); };
-  const setView = (v, idx = null) => { if (dom.q?.value.trim()) { dom.q.value = ''; K.page = 1; } if (K.v !== v && idx === null) K.prev = { v: K.v, cur: K.cur, slice: K.slice }; K.v = v; K.idx = idx; K.conf = null; };
+  const setView = (v, idx = null) => { clearAcDom(); if (dom.q?.value.trim()) { dom.q.value = ''; K.page = 1; } if (K.v !== v && idx === null) K.prev = { v: K.v, cur: K.cur, slice: K.slice }; K.v = v; K.idx = idx; K.conf = null; };
   const go = (v, cur = K.cur, slice = '', idx = null, grid = K.grid) => { K.cur = cur; K.grid = grid; K.slice = slice; K.prefill = null; setView(v, idx); render(); };
   const userRow = (u, role, pw) => cols('users').map(c => ({ user: u, role, password: pw }[c] ?? ''));
   const getRole = () => K.u ? S2(cV(K.db.users?.find(r => S2(r[0]) === S2(K.u)), 'users', 'role') || 'user') : 'user';
+  const getRoleRow = () => K.u ? K.db.roles?.find(r => S2(r[0]) === getRole()) || null : null;
   const isAdmin = () => getRole() === 'admin';
   const isUserVisible = (r, sh = K.cur) => {
     if (isAdmin() || sh === 'produk') return true;
@@ -219,13 +224,13 @@
     const [pSh, fk] = parentRel(sh), pRow = pSh && K.db[pSh]?.find(p => S2(trxIdOf(pSh, p)) === S2(cV(r, sh, fk)));
     return pRow ? isUserVisible(pRow, pSh) : true;
   };
-  const getRoleRules = () => K.u ? (K.db.roles?.find(r => S2(r[0]) === getRole())?.[2] || '').toLowerCase().split(',').map(S2).filter(Boolean) : [];
+  const getRoleRules = () => (cV(getRoleRow(), 'roles', 'validasi') || '').toLowerCase().split(',').map(S2).filter(Boolean);
   const hasAccess = (k, s = K.cur) => {
     const key = S2(k);
     if (EXEMPT.includes(key)) return true;
     if (!K.u) return false;
     if (isAdmin()) return true;
-    const hidden = (K.db.roles?.find(r => S2(r[0]) === getRole())?.[1] || '').toLowerCase();
+    const hidden = (cV(getRoleRow(), 'roles', 'hide') || '').toLowerCase();
     if (!hidden) return true;
     const list = hidden.split(',').map(S2), sh = S2(s);
     return !(list.includes('all') || list.includes('*') || list.includes(key) || (s && list.includes(`${sh}.${key}`)) || (s && list.includes(sh)));
@@ -234,6 +239,271 @@
   const matchFilter = (u, d, meta, skipDate = false, qWords = [], skipUser = false) => {
     const effU = skipUser ? '' : (isAdmin() ? K.df.u : (K.u || ''));
     return (!effU || S2(u).includes(S2(effU))) && (skipDate || !K.df.from || String(d || '') >= K.df.from) && (skipDate || !K.df.to || String(d || '') <= K.df.to) && (!K.df.kat || S2(meta).includes(S2(K.df.kat))) && (!qWords.length || qWords.every(w => `${u} ${d} ${meta}`.toLowerCase().includes(w)));
+  };
+
+  const todayAbsen = () => (K.db.absen || []).filter(a => S2(cV(a, 'absen', 'user')) === S2(K.u || 'admin') && cV(a, 'absen', 'date') === today());
+  const parseLatLng = s => { const m = String(s || '').match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/); return m ? [+m[1], +m[2]] : null; };
+  const distMeters = (a, b) => { const R = 6371000, dLat = (b[0] - a[0]) * Math.PI / 180, dLon = (b[1] - a[1]) * Math.PI / 180, x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); };
+  const getGeoPos = () => new Promise(res => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => res(`${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`), () => res(''), { enableHighAccuracy: true, timeout: 6000 }) : res(''));
+  const visibleAbsenBtns = () => {
+    const done = new Set(todayAbsen().map(a => S2(cV(a, 'absen', 'tipe')))), rRow = getRoleRow(), strict = getRoleRules().includes('wajibabsen');
+    const jm = cV(rRow, 'roles', 'jammasuk').trim(), jp = cV(rRow, 'roles', 'jampulang').trim(), now = nowTime();
+    if (done.has('izin') || done.has('sakit') || done.has('pulang')) return [];
+    const out = [];
+    if (!done.has('masuk')) { if (!strict || !jm || now <= jm) out.push('masuk', 'izin', 'sakit'); }
+    else if (!strict || !jp || now >= jp) out.push('pulang');
+    return out;
+  };
+  const checkAbsenRule = (tipe, locStr = '') => {
+    const t = S2(tipe), done = new Set(todayAbsen().map(a => S2(cV(a, 'absen', 'tipe')))), rRow = getRoleRow(), strict = getRoleRules().includes('wajibabsen');
+    if (done.has(t)) return 'sudah absen ' + t;
+    if (done.has('izin') || done.has('sakit') || done.has('pulang')) return 'absen hari ini selesai';
+    if (t === 'pulang' && !done.has('masuk')) return 'belum absen masuk';
+    if (done.has('masuk') && (t === 'izin' || t === 'sakit')) return 'sudah absen masuk';
+    if (strict) {
+      const jm = cV(rRow, 'roles', 'jammasuk').trim(), jp = cV(rRow, 'roles', 'jampulang').trim(), now = nowTime();
+      if ((t === 'masuk' || t === 'izin' || t === 'sakit') && jm && now > jm) return 'lewat jam masuk';
+      if (t === 'pulang' && jp && now < jp) return 'belum jam pulang';
+      if (t === 'masuk' || t === 'pulang') {
+        const target = parseLatLng(cV(rRow, 'roles', 'koordinat'));
+        if (target) {
+          const cur = parseLatLng(locStr);
+          if (!cur) return 'koordinat wajib';
+          if (distMeters(cur, target) > 100) return 'di luar radius 100m';
+        }
+      }
+    }
+    return '';
+  };
+  const quickAbsen = async tipe => {
+    const t = S2(tipe), rules = getRoleRules(), strict = rules.includes('wajibabsen'), targetLoc = parseLatLng(cV(getRoleRow(), 'roles', 'koordinat'));
+    const needLoc = rules.includes('wajibkoordinat') || rules.includes('wajiblokasi') || (strict && (t === 'masuk' || t === 'pulang') && Boolean(targetLoc));
+    let locVal = '';
+    if (needLoc) { locVal = await getGeoPos(); if (!locVal && !rules.includes('wajibfoto')) return msg('gagal gps'); }
+    const err = checkAbsenRule(t, locVal);
+    if (err) return msg(err);
+    if (!K.shs.includes('absen')) K.shs.push('absen');
+    if (rules.includes('wajibfoto')) {
+      K.cur = 'absen'; K.prefill = { tipe: t, date: today(), jam: nowTime(), user: K.u || 'admin', ...(locVal ? { koordinat: locVal } : {}) }; setView('form', -1); render();
+      return msg('lengkapi foto lalu simpan');
+    }
+    const row = cols('absen').map((col, i) => i === 0 ? genId() : col === 'user' ? (K.u || 'admin') : DATE_RE.test(col) ? today() : col === 'tipe' ? t : col === 'jam' ? nowTime() : GEO_RE.test(col) ? locVal : '');
+    (K.db.absen = K.db.absen || []).push(row); save(row, 'absen', 2); persist(); render(); msg(`absen ${t} ${nowTime()}`);
+  };
+
+  const PrinterBLE = (() => {
+    const UUIDS = ['000018f0-0000-1000-8000-00805f9b34fb', '49535343-fe7d-4ae5-8fa9-9fafd205e455', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+    const KEY_LIST = 'saved_printers', KEY_LAST = 'last_selected_printer';
+    const state = new Map();
+    let aktifId = L.getItem(KEY_LAST) || '', isPrinting = false, switchSeq = 0, initSeq = 0, onChange = () => {};
+    const snap = (status = '', error = null) => ({
+      status, error, aktifId, isPrinting,
+      printers: [...state.values()].map(({ id, name, device, char }) => ({ id, name, hasSession: Boolean(device), connected: Boolean(device?.gatt?.connected && char) }))
+    });
+    const emit = (status, error = null) => onChange(snap(status, error));
+    const saveStored = () => { try { L.setItem(KEY_LIST, JSON.stringify([...state.values()].map(({ id, name }) => ({ id, name })))); } catch {} };
+    const setAktif = id => { aktifId = id || ''; try { aktifId ? L.setItem(KEY_LAST, aktifId) : L.removeItem(KEY_LAST); } catch {} };
+    const label = (id, name) => name || `Printer (${String(id).slice(0, 6)})`;
+    const upsert = (id, name, device = null) => {
+      if (!id) return null;
+      const e = state.get(id) || { id, name: label(id, name), device: null, char: null, connecting: null, watchAc: null, devAc: null };
+      if (name) e.name = name;
+      if (device && e.device !== device) {
+        e.devAc?.abort(); e.device = device; e.char = e.connecting = null;
+        const ac = (e.devAc = new AbortController());
+        device.addEventListener('gattserverdisconnected', () => {
+          if (e.device !== device) return;
+          e.char = e.connecting = null;
+          if (e.id === aktifId && state.has(id)) emit(`Koneksi ${e.name} terputus.`);
+        }, { signal: ac.signal });
+      }
+      state.set(id, e);
+      return e;
+    };
+    async function hubungkanGATT(e) {
+      if (!e?.device) throw new Error('Printer perlu dipilih ulang (klik + bluetooth).');
+      if (e.device.gatt.connected && e.char) return e.char;
+      if (e.connecting) return e.connecting;
+      const dev = e.device;
+      const task = (async () => {
+        try {
+          const srv = await dev.gatt.connect();
+          if (!state.has(e.id) || e.device !== dev) throw new Error('Perangkat dibatalkan.');
+          for (const svc of await srv.getPrimaryServices()) {
+            const c = (await svc.getCharacteristics()).find(x => x.properties.writeWithoutResponse || x.properties.write);
+            if (c) return (e.char = c);
+          }
+          throw new Error('Karakteristik tulis printer tidak ditemukan.');
+        } finally { if (e.connecting === task) e.connecting = null; }
+      })();
+      return (e.connecting = task);
+    }
+    const abortWatchers = () => state.forEach(e => { e.watchAc?.abort(); e.watchAc = null; });
+    async function pantauDanSambungkan(e) {
+      if (!e.device) return;
+      e.watchAc?.abort();
+      const ac = (e.watchAc = new AbortController());
+      const connect = async () => {
+        if (!state.has(e.id) || ac.signal.aborted) return;
+        if (e.id === aktifId) emit(`Menghubungkan ke ${e.name}...`);
+        await hubungkanGATT(e);
+        if (e.id === aktifId && state.has(e.id) && !ac.signal.aborted) emit(`Terhubung ke ${e.name}.`);
+      };
+      if (typeof e.device.watchAdvertisements === 'function') {
+        e.device.addEventListener('advertisementreceived', () => { ac.abort(); e.watchAc = null; connect().catch(() => {}); }, { once: true, signal: ac.signal });
+        try { await e.device.watchAdvertisements({ signal: ac.signal }); if (e.id === aktifId) emit(`Menunggu sinyal ${e.name}...`); return; }
+        catch (err) { if (err.name === 'AbortError' || ac.signal.aborted) return; }
+      }
+      try { await connect(); } catch { if (e.id === aktifId && state.has(e.id) && !ac.signal.aborted) emit(`${e.name} belum merespons.`); }
+    }
+    async function init(listener, rows = []) {
+      const seq = ++initSeq;
+      if (typeof listener === 'function') onChange = listener;
+      abortWatchers();
+      const validIds = new Set(rows.map(p => p?.id).filter(Boolean));
+      state.forEach((e, id) => { if (!validIds.has(id)) { e.watchAc?.abort(); e.devAc?.abort(); state.delete(id); } });
+      rows.forEach(p => p?.id && upsert(p.id, p.name));
+      if (!navigator.bluetooth) {
+        const pref = rows.find(p => p.aktif && state.has(p.id))?.id;
+        if (pref) setAktif(pref);
+        if (!aktifId && state.size) setAktif(state.keys().next().value);
+        if (!state.has(aktifId)) setAktif('');
+        return emit('Browser tidak mendukung Web Bluetooth.', new Error('UNSUPPORTED'));
+      }
+      if (typeof navigator.bluetooth.getDevices === 'function') {
+        try {
+          const devs = await navigator.bluetooth.getDevices();
+          if (seq !== initSeq) return;
+          const ids = new Set(devs.map(d => d.id));
+          state.forEach(e => { if (!ids.has(e.id)) { e.devAc?.abort(); e.device = e.char = e.connecting = null; } });
+          devs.forEach(d => { if (state.has(d.id)) upsert(d.id, d.name, d); });
+          saveStored();
+        } catch (err) {
+          if (seq !== initSeq) return;
+          emit('Gagal membaca perangkat tersimpan.', err);
+        }
+      }
+      const pref = rows.find(p => p.aktif && state.has(p.id))?.id;
+      if (pref) setAktif(pref);
+      if (!aktifId && state.size) setAktif(state.keys().next().value);
+      if (!state.has(aktifId)) setAktif('');
+      if (!state.size) return emit('Belum ada printer Bluetooth.');
+      state.forEach(e => e.device && pantauDanSambungkan(e));
+      const aktif = state.get(aktifId);
+      emit(aktif && !aktif.device ? `"${aktif.name}" butuh aktivasi ulang.` : 'Siap.');
+    }
+    async function tambah() {
+      if (!navigator.bluetooth) throw new Error('Web Bluetooth tidak tersedia.');
+      emit('Mencari perangkat Bluetooth...');
+      const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: UUIDS });
+      const e = upsert(dev.id, dev.name, dev);
+      e.watchAc?.abort(); e.watchAc = null;
+      saveStored(); setAktif(dev.id);
+      emit(`Menghubungkan ke ${e.name}...`);
+      await hubungkanGATT(e);
+      if (aktifId === dev.id && state.has(dev.id)) emit(`Terhubung dengan ${e.name}.`);
+      return e;
+    }
+    async function pilih(id) {
+      const seq = ++switchSeq;
+      setAktif(id);
+      const e = state.get(aktifId);
+      if (!e) { emit('Tidak ada printer dipilih.'); return null; }
+      if (!e.device) { emit(`"${e.name}" butuh aktivasi ulang.`); return e; }
+      emit(`Menghubungkan ke ${e.name}...`);
+      await hubungkanGATT(e);
+      if (seq === switchSeq && aktifId === e.id) emit(`Aktif: ${e.name}`);
+      return e;
+    }
+    function hapus(id = aktifId) {
+      if (!id) return false;
+      ++switchSeq;
+      const e = state.get(id);
+      if (e) { e.watchAc?.abort(); e.devAc?.abort(); if (e.device?.gatt?.connected) e.device.gatt.disconnect(); state.delete(id); }
+      saveStored();
+      if (id === aktifId) setAktif('');
+      emit('Printer dihapus.');
+      return true;
+    }
+    async function cetak(payload, chunkSize = 50) {
+      if (isPrinting) throw new Error('Proses cetak sedang berjalan.');
+      const e = state.get(aktifId);
+      if (!e) throw new Error('Pilih atau tambahkan printer dahulu.');
+      const step = Math.max(1, Number(chunkSize) || 50);
+      isPrinting = true;
+      emit(`Mencetak ke ${e.name}...`);
+      try {
+        const char = await hubungkanGATT(e);
+        const raw = payload instanceof Uint8Array ? payload : new TextEncoder().encode(String(payload ?? ''));
+        const data = payload instanceof Uint8Array ? raw : new Uint8Array([0x1b, 0x40, ...raw, 0x0a, 0x0a, 0x0a]);
+        for (let i = 0; i < data.length; i += step) {
+          const chunk = data.slice(i, i + step);
+          char.properties.writeWithoutResponse && typeof char.writeValueWithoutResponse === 'function'
+            ? await char.writeValueWithoutResponse(chunk) : await char.writeValue(chunk);
+        }
+        emit(`Berhasil dicetak ke ${e.name}.`);
+      } catch (err) {
+        emit('Gagal mencetak.', err);
+        throw err;
+      } finally { isPrinting = false; }
+    }
+    W.addEventListener('beforeunload', abortWatchers);
+    return { init, tambah, pilih, hapus, cetak, abortWatchers, getState: snap };
+  })();
+
+  let bleSnap = { status: '', aktifId: '', isPrinting: false, printers: [] };
+  const rolePrinterRows = () => { const rl = getRole(); return (K.db.printer || []).filter(r => !cV(r, 'printer', 'role') || S2(cV(r, 'printer', 'role')) === rl); };
+  const printerRowsForRole = () => rolePrinterRows().filter(r => !cV(r, 'printer', 'platform') || S2(cV(r, 'printer', 'platform')) === 'bluetooth').map(r => ({ id: cV(r, 'printer', 'idprinter') || r[0] || '', name: cV(r, 'printer', 'nama') || '', aktif: S2(cV(r, 'printer', 'aktif')) === 'ya' }));
+  const activePrinterRow = () => { const rows = rolePrinterRows(); return rows.find(r => S2(cV(r, 'printer', 'aktif')) === 'ya') || rows[0] || null; };
+  const setActivePrinterForRole = (rl, keepId) => { const ai = cI('printer', 'aktif'); if (ai > -1) (K.db.printer || []).forEach(r => { if (S2(cV(r, 'printer', 'role')) === rl && S2(r[0]) !== S2(keepId) && S2(r[ai]) === 'ya') { r[ai] = ''; save(r, 'printer', 1); } }); };
+  const savePrinterRow = (id, name, aktif = true, platform = 'bluetooth') => {
+    if (!id) return;
+    if (!K.shs.includes('printer')) K.shs.push('printer');
+    const rl = getRole(), rows = K.db.printer = K.db.printer || [];
+    if (aktif) setActivePrinterForRole(rl, id);
+    const exI = rows.findIndex(r => S2(r[0]) === S2(id)), old = exI >= 0 ? rows[exI] : [];
+    const row = cols('printer').map((col, ci) => col === 'idprinter' ? id : col === 'nama' ? (name || old[ci] || id) : col === 'role' ? (old[ci] || rl) : col === 'platform' ? (old[ci] || platform) : col === 'aktif' ? (aktif ? 'ya' : '') : (old[ci] || ''));
+    if (exI >= 0) { rows[exI] = row; save(row, 'printer', 1); } else { rows.push(row); save(row, 'printer', 2); }
+    persist();
+  };
+  const syncPrinterRows = () => PrinterBLE.init(st => { bleSnap = st; if (K.v === 'printer') { render(); if (st.status) msg(st.status); } }, printerRowsForRole()).catch(() => {});
+  const usbPrinters = new Map();
+  const cetakUSB58 = async (dev, txt) => {
+    await dev.open();
+    if (!dev.configuration) await dev.selectConfiguration(1);
+    const iface = dev.configuration.interfaces.find(i => i.alternates.some(a => a.interfaceClass === 7)) || dev.configuration.interfaces[0];
+    if (!iface) throw new Error('Antarmuka printer USB tidak ditemukan.');
+    await dev.claimInterface(iface.interfaceNumber);
+    const alt = iface.alternates.find(a => a.interfaceClass === 7) || iface.alternates[0];
+    const ep = alt.endpoints.find(e => e.direction === 'out');
+    if (!ep) throw new Error('Endpoint cetak USB tidak ditemukan.');
+    const raw = new TextEncoder().encode(String(txt || ''));
+    await dev.transferOut(ep.endpointNumber, new Uint8Array([0x1b, 0x40, ...raw, 0x0a, 0x0a, 0x0a]));
+  };
+  const printBrowser58 = async (txt = '') => {
+    const bodyTxt = txt || K.receiptRaw || dom.tape.textContent || '', ap = activePrinterRow();
+    if (!K.isInv && ap && S2(cV(ap, 'printer', 'platform')) === 'browser') {
+      const id = cV(ap, 'printer', 'idprinter') || ap[0] || '';
+      let dev = usbPrinters.get(id);
+      if (!dev && navigator.usb?.getDevices) {
+        try { const devs = await navigator.usb.getDevices(); dev = devs.find(d => (d.serialNumber || `${d.vendorId}:${d.productId}`) === id); if (dev) usbPrinters.set(id, dev); } catch {}
+      }
+      if (dev) {
+        try { await cetakUSB58(dev, bodyTxt); msg('tercetak langsung'); return; }
+        catch (e) { msg(e?.message || 'gagal cetak USB, membuka dialog...'); }
+      }
+    }
+    const prevTxt = dom.tape.textContent;
+    if (txt) dom.tape.textContent = txt;
+    if (!K.isInv) {
+      const lines = bodyTxt.split(/\r?\n/), maxCh = Math.max(32, ...lines.map(l => l.length));
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = '10px monospace';
+      const pxAt10 = Math.max(1, ctx.measureText('M'.repeat(maxCh)).width), fitPx = Math.max(6.5, Math.min(11, +(10 * 204 / pxAt10).toFixed(2)));
+      dom.tape.style.setProperty('--pf', `${fitPx}px`);
+    }
+    W.print();
+    if (txt) dom.tape.textContent = prevTxt;
   };
 
   const prodIdOf = p => S2(cV(p, 'produk', 'idproduk') || p?.[0]);
@@ -270,7 +540,7 @@
       scanStream = dom.scanVid.srcObject = stream; dom.scanBox.hidden = false; await dom.scanVid.play();
       const tick = async () => { let codes; try { codes = await det.detect(dom.scanVid); } catch {} if (run !== scanRun) return; if (codes?.length) { stopScan(); dom.q.value = codes[0].rawValue; K.page = 1; return render(); } scanTimer = setTimeout(tick, 250); };
       tick();
-    } catch { if (run === scanRun) { stopScan(); msg('BarcodeDetector' in W ? 'kamera tidak aktif' : 'kamera tidak didukung'); } }
+    } catch { if (run === scanRun) { stopScan(); msg('gagal kamera'); } }
   };
 
   const calcItems = (t, id) => {
@@ -297,7 +567,7 @@
     const lr = (l, r) => l + ' '.repeat(Math.max(1, WL - l.length - String(r).length)) + r, bar = c => c.repeat(WL);
     const lines = [pad(store.name), store.sub && pad(store.sub), store.phone && pad(store.phone), store.bank && pad(store.bank), bar('='), lr(`${val('date') || today()} ${id}`, val('user') || K.u || 'admin'), bar('-')].filter(Boolean);
     if (!items.length) lines.push('(kosong)');
-    items.forEach(it => { lines.push(it.name); if (it.dU > 0) lines.push(`${fmtNum(it.p)} -disc ${fmtNum(it.dU)}`); lines.push(lr(`${it.q}x ${fmtNum(it.eff)}`, fmtNum(it.tot))); });
+    items.forEach(it => { lines.push(it.name); if (it.dU > 0) lines.push(`${fmtNum(it.p)} -diskon ${fmtNum(it.dU)}`); lines.push(lr(`${it.q}x ${fmtNum(it.eff)}`, fmtNum(it.tot))); });
     lines.push(bar('-'), lr('Subtotal', fmtNum(raw)));
     if (disc > 0) lines.push(lr('Diskon Item', '-' + fmtNum(disc)));
     if (N(val('diskon')) > 0) lines.push(lr('Diskon', '-' + fmtNum(val('diskon'))));
@@ -309,6 +579,58 @@
     if (val('catatan')) lines.push(val('catatan'));
     if (debt > 0) lines.push(lr('Total Piutang', '-' + fmtNum(debt)));
     return lines.join('\n');
+  };
+
+  const terbilang = n => {
+    n = Math.floor(Math.abs(Z(n)));
+    if (!n) return 'Nol Rupiah';
+    const w = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+    const f = x => x < 12 ? w[x] : x < 20 ? f(x - 10) + ' Belas' : x < 100 ? f(Math.floor(x / 10)) + ' Puluh ' + f(x % 10) : x < 200 ? 'Seratus ' + f(x - 100) : x < 1000 ? f(Math.floor(x / 100)) + ' Ratus ' + f(x % 100) : x < 2000 ? 'Seribu ' + f(x - 1000) : x < 1e6 ? f(Math.floor(x / 1000)) + ' Ribu ' + f(x % 1000) : x < 1e9 ? f(Math.floor(x / 1e6)) + ' Juta ' + f(x % 1e6) : f(Math.floor(x / 1e9)) + ' Miliar ' + f(x % 1e9);
+    return f(n).replace(/\s+/g, ' ').trim() + ' Rupiah';
+  };
+
+  const formatInvoice = (t, id) => {
+    const row = K.db[t]?.find(r => S2(trxIdOf(t, r)) === S2(id));
+    if (!row) return '';
+    const val = k => cV(row, t, k), paid = paidOf(t, row), { raw, disc, items } = calcItems(t, id), gTot = trxNet(t, row), diff = paid - gTot, W = 76, store = getStore();
+    const kId = val('idkontak'), kr = findKontak(kId), stTxt = (val('status') || statusFor(gTot, paid, kId)).toUpperCase();
+    const cell = (s, w, r = false) => { const str = String(s ?? '').slice(0, w); return r ? str.padStart(w) : str.padEnd(w); };
+    const line = (l, r) => cell(l, 42) + ' | ' + cell(r, 31);
+    const hLine = (c = '-') => '+' + c.repeat(W - 2) + '+';
+    const box = txt => '| ' + cell(txt, W - 4) + ' |';
+    const out = [
+      hLine('='),
+      box(line(store.name, `INVOICE / KWITANSI ${t.toUpperCase()}`)),
+      box(line(store.sub || '-', `No. Faktur : ${id}`)),
+      box(line(`Telp: ${store.phone || '-'} | ${store.bank || '-'}`, `Tanggal    : ${val('date') || today()}   [${stTxt}]`)),
+      hLine('='),
+      box(line(`Kepada : ${kr ? (cV(kr, 'kontak', 'nama') || kId) : (kId || 'Umum')}`, `Kasir/Admin: ${val('user') || K.u || 'admin'}`)),
+      box(line(`Alamat : ${(kr && cV(kr, 'kontak', 'alamat')) || '-'}`, `Telp/HP    : ${(kr && cV(kr, 'kontak', 'hp')) || '-'}`)),
+      hLine('-'),
+      `| ${cell('NO', 3)} | ${cell('NAMA BARANG / URAIAN', 31)} | ${cell('QTY', 5, true)} | ${cell('HARGA', 11, true)} | ${cell('JUMLAH', 12, true)} |`,
+      hLine('-')
+    ];
+    if (!items.length) out.push(box('(tidak ada rincian barang)'));
+    items.forEach((it, i) => {
+      const nm = it.dU > 0 ? `${it.name} (-${fmtNum(it.dU)})` : it.name;
+      out.push(`| ${cell(i + 1, 3)} | ${cell(nm, 31)} | ${cell(it.q, 5, true)} | ${cell(fmtNum(it.eff), 11, true)} | ${cell(fmtNum(it.tot), 12, true)} |`);
+    });
+    out.push(hLine('-'));
+    const fDisk = N(val('diskon')), debt = t === 'penjualan' ? calcContactDebt(kId) : 0;
+    const sumRow = (lbl, v) => `${cell(lbl, 14)}: ${cell(fmtNum(v), 13, true)}`;
+    out.push(box(line(`Terbilang: ${terbilang(gTot).slice(0, 31)}`, sumRow('Subtotal', raw))));
+    if (terbilang(gTot).length > 31) out.push(box(line(`           ${terbilang(gTot).slice(31, 62)}`, disc > 0 ? sumRow('Diskon Item', -disc) : sumRow('Total Tagihan', gTot))));
+    else out.push(box(line(val('catatan') ? `Catatan  : ${val('catatan')}` : '', disc > 0 ? sumRow('Diskon Item', -disc) : sumRow('Total Tagihan', gTot))));
+    if (disc > 0) out.push(box(line(val('catatan') && terbilang(gTot).length > 31 ? `Catatan  : ${val('catatan')}` : '', sumRow('Total Tagihan', gTot))));
+    if (fDisk > 0) out.push(box(line('', sumRow('Diskon Faktur', -fDisk))));
+    out.push(box(line('', sumRow('Terbayar', paid))));
+    out.push(box(line(debt > 0 ? `Total Piutang Pelanggan: ${fmtNum(debt)}` : '', sumRow(diff >= 0 ? 'Kembali' : 'Sisa Tagihan', Math.abs(diff)))));
+    out.push(hLine('-'));
+    out.push(box(`   Penerima / Pelanggan,                                 Hormat Kami (${store.name}),`));
+    out.push(box(''));
+    out.push(box(`   ( ___________________ )                                 ( ___________________ )`));
+    out.push(hLine('='));
+    return out.join('\n');
   };
 
   const syncTrx = (t, forceStatus = false, explicitId = null) => {
@@ -347,33 +669,32 @@
   const resolveRef = (c, idx = 0) => { const col = S2(c); if (!col || (idx === 0 && K.cur !== 'skema' && (col === `id${S2(K.cur)}` || col === 'id'))) return null; const trg = REF_ALIASES[col] || (col.startsWith('id') ? col.slice(2) : col); return trg && trg !== K.cur && K.shs.includes(trg) ? trg : null; };
   const isDlEnabled = (sh, col) => { const list = K.dl?.[sh] || []; return list.includes('*') || list.includes(S2(col)); };
   const colTypeOf = (sh, col) => { const t = K.tp?.[sh]?.[S2(col)]; if (t) return t; if (DATE_RE.test(col)) return 'date'; if (/catatan|alamat|uraian|konten|akses|hide|validasi/i.test(col)) return 'textarea'; return 'text'; };
+  const isAcTarget = inp => Boolean(inp?.tagName === 'INPUT' && !dom.fb.hidden && dom.fb.contains(inp));
   const _syncAc = inp => { const pair = _ac.get(_k), len = inp.value.trim().length, mode = len === 0 ? 1 : len >= 3 ? 2 : 0; if (!pair || _full === mode) return; if (mode === 0) (_dl.textContent = '', _full = 0); else if (mode === 1) (_dl.innerHTML = pair[0], _full = 1); else if (_full === 1 && pair[1]) (_dl.insertAdjacentHTML('beforeend', pair[1]), _full = 2); else (_dl.innerHTML = pair[0] + pair[1], _full = 2); };
 
   addEventListener('focusin', ({ target: inp }) => {
-    if (inp?.tagName !== 'INPUT') return;
-    const col = inp.dataset.col || '', sh = inp.dataset.sh || K?.cur || '', isNum = inp.type === 'number', df = inp.dataset.df || '', isQ = inp.id === 'q';
-    const key = isQ ? `q:${sh}` : df ? `df:${df}` : `${isNum ? 'n:' : ''}c:${sh}:${col}`;
-    if (!K?.db || !K?.u || inp.readOnly || inp.disabled || !/^(|text|search|tel|url|email|number)$/.test(inp.type) || (!isQ && !df && (!col || FOTO_RE.test(col) || !isDlEnabled(sh, col)))) return inp.removeAttribute('list');
+    if (!isAcTarget(inp)) return;
+    const col = inp.dataset.col || '', sh = inp.dataset.sh || K?.cur || '', isNum = inp.type === 'number', key = `${isNum ? 'n:' : ''}c:${sh}:${col}`;
+    if (!K?.db || !K?.u || !col || inp.readOnly || inp.disabled || !/^(|text|search|tel|url|email|number)$/.test(inp.type) || FOTO_RE.test(col) || !isDlEnabled(sh, col)) return inp.removeAttribute('list');
     _dl ||= document.body.appendChild(Object.assign(document.createElement('datalist'), { id: '_ac' }));
     if (inp.getAttribute('list') !== '_ac') inp.setAttribute('list', '_ac');
     if (!_ac.has(key)) {
       const freq = new Map(), dbKeys = Object.keys(K.db);
       const push = (rows, idx, fmt) => { if (rows?.length && idx >= 0) for (const row of rows) { const s = String(row?.[idx] ?? '').trim(); if (s && (!isNum || Number.isFinite(+s))) { const v = fmt ? fmt(row, s) : s, low = S2(v), h = freq.get(low); h ? h[1]++ : freq.set(low, [v, 1]); } } };
-      if (isQ) { const idxs = vis(sh).map(x => cI(sh, x)).filter(i => i >= 0); for (const r of (K.db[sh] || [])) if (isUserVisible(r, sh)) for (const i of (idxs.length ? idxs : [0])) push([r], i); }
-      else if (df) { if (df === 'u') push(K.db.users, 0); else if (df === 'kat') ['produk', 'kas', 'kontak'].forEach(s => push(K.db[s], cI(s, 'kategori'))); }
-      else {
-        const idx0 = cI(sh, col), tSh = (sh !== 'produk' && ['idproduk', 'namaproduk'].includes(S2(col))) ? 'produk' : (idx0 >= 0 ? (resolveRef(col, idx0) || sh) : sh), tCol = idx0 >= 0 && tSh === sh ? idx0 : col;
-        const realSh = K.db[tSh] ? tSh : dbKeys.find(k => S2(k) === S2(tSh)), idx = realSh ? (typeof tCol === 'number' ? tCol : cI(realSh, tCol)) : -1;
-        const rc = realSh ? cols(realSh) : [], nI = cI(realSh, rc.find(c => /^(nama|judul|ket)/i.test(c))), qI = cI(realSh, rc.find(c => /^(stok|saldo|qty|jumlah)$/i.test(c)));
-        push(realSh && K.db[realSh], idx, realSh === sh ? null : (row, s) => realSh === 'kontak' ? kontakLabel(row) : `${(nI >= 0 && row[nI]) || s}${qI >= 0 && row[qI] !== undefined && row[qI] !== '' ? ` (${row[qI]})` : ''}`);
-      }
+      if (sh === 'absen' && S2(col) === 'tipe') ['masuk', 'pulang', 'izin', 'sakit'].forEach(v => freq.set(v, [v, 99]));
+      if (sh === 'printer' && S2(col) === 'platform') ['bluetooth', 'browser'].forEach(v => freq.set(v, [v, 99]));
+      if (sh === 'printer' && S2(col) === 'aktif') ['ya'].forEach(v => freq.set(v, [v, 99]));
+      const idx0 = cI(sh, col), tSh = (sh !== 'produk' && ['idproduk', 'namaproduk'].includes(S2(col))) ? 'produk' : (idx0 >= 0 ? (resolveRef(col, idx0) || sh) : sh), tCol = idx0 >= 0 && tSh === sh ? idx0 : col;
+      const realSh = K.db[tSh] ? tSh : dbKeys.find(k => S2(k) === S2(tSh)), idx = realSh ? (typeof tCol === 'number' ? tCol : cI(realSh, tCol)) : -1;
+      const rc = realSh ? cols(realSh) : [], nI = cI(realSh, rc.find(c => /^(nama|judul|ket)/i.test(c))), qI = cI(realSh, rc.find(c => /^(stok|saldo|qty|jumlah)$/i.test(c)));
+      push(realSh && K.db[realSh], idx, realSh === sh ? null : (row, s) => realSh === 'kontak' ? kontakLabel(row) : `${(nI >= 0 && row[nI]) || s}${qI >= 0 && row[qI] !== undefined && row[qI] !== '' ? ` (${row[qI]})` : ''}`);
       const opts = [...freq.values()].sort((a, b) => (b[1] - a[1]) || +(a[0] > b[0]) || -1).map(([v]) => `<option value="${esc(v)}">`);
       _ac.set(key, [opts.slice(0, 7).join(''), opts.slice(7).join('')]);
     }
     if (_k !== key) (_k = key, _full = -1);
     _syncAc(inp);
   });
-  addEventListener('input', ({ target: inp }) => { if (inp?.tagName === 'INPUT' && inp.getAttribute('list') === '_ac' && _k) _syncAc(inp); });
+  addEventListener('input', ({ target: inp }) => { if (isAcTarget(inp) && inp.getAttribute('list') === '_ac' && _k) _syncAc(inp); });
 
   const queryRows = () => {
     const rows = K.db[K.cur] || [], q = S2(dom.q.value).split(/\s+/).filter(Boolean), [pType, fk, op] = openParentOf(), uNow = S2(K.u || 'admin'), res = [];
@@ -413,7 +734,7 @@
     if (!allowed.includes(K.cur) && allowed.length) K.cur = allowed[0];
     dom.sh.value = K.cur; dom.sh.hidden = !hasAccess('sh-sel');
     const c = cols();
-    if (dom.st.dataset.cur !== K.cur || dom.st.children.length !== c.length + 1) { dom.st.innerHTML = '<option value="0">srt</option>' + c.map((col, i) => `<option value="${i + 1}">${esc(col)}</option>`).join(''); dom.st.dataset.cur = K.cur; }
+    if (dom.st.dataset.cur !== K.cur || dom.st.children.length !== c.length + 1) { dom.st.innerHTML = '<option value="0">urut</option>' + c.map((col, i) => `<option value="${i + 1}">${esc(col)}</option>`).join(''); dom.st.dataset.cur = K.cur; }
     dom.st.value = String(K.sort); dom.st.hidden = !hasAccess('st-sel');
     dom.tools.querySelector('[data-a="dir"]').hidden = !hasAccess('dir');
     dom.tools.querySelector('[data-a="grid"]').hidden = !hasAccess('grid');
@@ -424,7 +745,7 @@
   };
 
   const renderNavFooters = () => {
-    if (K.v !== 'dash') addFooter('v-dash', 'dashboard');
+    if (K.v !== 'dash') addFooter('v-dash', 'dasbor');
     if (K.cur !== 'kas' || K.v === 'dash') addFooter('v-kas', 'kas');
     if (K.cur !== 'produk' || K.v === 'dash') addFooter('v-shop', 'produk');
     if (K.cur !== 'produk_jual' && hasDraftItems('penjualan')) addFooter('v-jual', 'jual');
@@ -432,42 +753,81 @@
   };
 
   const renderDash = () => {
-    msg(gasMode ? 'gas backup' : '');
-    dom.db.insertAdjacentHTML('beforeend', `${hasAccess('df-u') ? `<input placeholder="user" data-df="u" value="${esc(K.df.u)}">` : ''}<input type="date" data-df="from" value="${esc(K.df.from)}"><input type="date" data-df="to" value="${esc(K.df.to)}">${hasAccess('df-kat') ? `<input placeholder="kategori" data-df="kat" value="${esc(K.df.kat)}">` : ''}`);
-    addFooter('df-today', 'hari ini'); addFooter('df-clear', 'clear filter');
+    msg(gasMode ? 'cadangan' : '');
+    dom.db.insertAdjacentHTML('beforeend', `${hasAccess('df-u') ? `<input placeholder="pengguna" data-df="u" value="${esc(K.df.u)}">` : ''}<input type="date" data-df="from" value="${esc(K.df.from)}"><input type="date" data-df="to" value="${esc(K.df.to)}">${hasAccess('df-kat') ? `<input placeholder="kategori" data-df="kat" value="${esc(K.df.kat)}">` : ''}<button data-a="df-today">hari ini</button><button data-a="df-clear">reset</button>`);
+    if (hasAccess('absen')) visibleAbsenBtns().forEach(t => dom.db.insertAdjacentHTML('beforeend', `<button data-a="absen" data-t="${t}">absen ${t}</button>`));
     const qW = S2(dom.q.value).split(/\s+/).filter(Boolean);
-    let mAll = 0, kAll = 0, mFil = 0, kFil = 0, jAll = 0, profFil = 0, jFil = 0, pAll = 0, pFil = 0, ecQtyFil = 0, bFil = 0, sStok = 0, rCount = 0, eMod = 0, eJual = 0;
+    const prodMap = new Map(), kontakMap = new Map(), jualItems = new Map(), cicilMap = new Map(), jualDates = new Map(), beliDates = new Map();
+    let sStok = 0, rCount = 0, eMod = 0, eJual = 0;
+    (K.db.produk || []).forEach(r => {
+      const id = prodIdOf(r), nm = S2(cV(r, 'produk', 'namaproduk')), kat = `${cV(r, 'produk', 'kategori')} ${cV(r, 'produk', 'subkategori')}`, s = Z(cV(r, 'produk', 'stok'));
+      if (id) prodMap.set(id, { r, kat });
+      if (nm && !prodMap.has(nm)) prodMap.set(nm, { r, kat });
+      if (matchFilter('', '', `${cV(r, 'produk', 'namaproduk')} ${kat}`, true, qW, true)) { sStok += N(s); if (s > 0) { rCount++; eMod += s * N(cV(r, 'produk', 'hargabeli')); eJual += s * N(cV(r, 'produk', 'hargajual')); } }
+    });
+    (K.db.kontak || []).forEach(r => { const id = kontakIdOf(r); if (id) kontakMap.set(id, cV(r, 'kontak', 'nama') || id); });
+    const getProd = (id, nm) => prodMap.get(S2(id)) || prodMap.get(S2(nm));
+    (K.db.produk_jual || []).forEach(r => {
+      const pid = S2(cV(r, 'produk_jual', 'idpenjualan')), q = N(cV(r, 'produk_jual', 'qty')), p = N(cV(r, 'produk_jual', 'hargajual')), b = N(cV(r, 'produk_jual', 'hargabeli')), d = N(cV(r, 'produk_jual', 'diskon')), dLine = d > 0 ? (d < p ? d * q : d) : 0;
+      const cur = jualItems.get(pid) || { raw: 0, disc: 0, cogs: 0, kats: '' }, mp = getProd(cV(r, 'produk_jual', 'idproduk'), cV(r, 'produk_jual', 'namaproduk'));
+      cur.raw += q * p; cur.disc += dLine; cur.cogs += q * b; if (mp) cur.kats += ' ' + mp.kat;
+      jualItems.set(pid, cur);
+    });
+    (K.db.cicil || []).forEach(c => {
+      const pid = S2(cV(c, 'cicil', 'idpenjualan')), jml = N(cV(c, 'cicil', 'jumlah')), cur = cicilMap.get(pid) || { all: 0, fil: 0 };
+      cur.all += jml;
+      if (isUserVisible(c, 'cicil') && matchFilter(cV(c, 'cicil', 'user'), cV(c, 'cicil', 'date'), '', false, qW)) cur.fil += jml;
+      cicilMap.set(pid, cur);
+    });
+    let mAll = 0, kAll = 0, mFil = 0, kFil = 0, jAll = 0, profFil = 0, jFil = 0, pAll = 0, pFil = 0, ecQtyFil = 0, bFil = 0;
     (K.db.kas || []).forEach(r => { if (!isUserVisible(r, 'kas')) return; const m = N(cV(r, 'kas', 'masuk')), k = N(cV(r, 'kas', 'keluar')); mAll += m; kAll += k; if (matchFilter(cV(r, 'kas', 'user'), cV(r, 'kas', 'date'), `${cV(r, 'kas', 'kategori')} ${cV(r, 'kas', 'uraian')}`, false, qW)) { mFil += m; kFil += k; } });
     (K.db.penjualan || []).forEach(r => {
+      const pid = S2(trxIdOf('penjualan', r)), dt = cV(r, 'penjualan', 'date');
+      if (pid) jualDates.set(pid, dt);
       if (!isUserVisible(r, 'penjualan')) return;
-      const pid = trxIdOf('penjualan', r), { cogs, items } = calcItems('penjualan', pid), net = trxNet('penjualan', r), paidAll = paidOf('penjualan', r);
-      jAll += net; if (paidAll < net) pAll += net - paidAll;
-      if (matchFilter(cV(r, 'penjualan', 'user'), cV(r, 'penjualan', 'date'), trxMeta('penjualan', r, items), false, qW)) {
-        const paidFil = N(cV(r, 'penjualan', 'bayar')) + (K.db.cicil || []).reduce((s, c) => (isUserVisible(c, 'cicil') && S2(cV(c, 'cicil', 'idpenjualan')) === S2(pid) && matchFilter(cV(c, 'cicil', 'user'), cV(c, 'cicil', 'date'), '', false, qW)) ? s + N(cV(c, 'cicil', 'jumlah')) : s, 0);
-        jFil += net; profFil += net - cogs; if (paidFil < net) pFil += net - paidFil;
+      const it = jualItems.get(pid) || { raw: 0, disc: 0, cogs: 0, kats: '' }, net = Math.max(0, it.raw - it.disc - N(cV(r, 'penjualan', 'diskon'))), bayar = N(cV(r, 'penjualan', 'bayar')), cc = cicilMap.get(pid) || { all: 0, fil: 0 };
+      jAll += net; if (bayar + cc.all < net) pAll += net - (bayar + cc.all);
+      const kId = cV(r, 'penjualan', 'idkontak'), meta = `${kId} ${kontakMap.get(S2(kId)) || ''} ${cV(r, 'penjualan', 'catatan')} ${it.kats}`;
+      if (matchFilter(cV(r, 'penjualan', 'user'), dt, meta, false, qW)) {
+        jFil += net; profFil += net - it.cogs; if (bayar + cc.fil < net) pFil += net - (bayar + cc.fil);
       }
     });
     (K.db.ecer || []).forEach(r => { if (!isUserVisible(r, 'ecer')) return; const q = N(cV(r, 'ecer', 'qty')), net = Math.max(0, q * N(cV(r, 'ecer', 'hargajual')) - N(cV(r, 'ecer', 'diskon'))); jAll += net; if (matchFilter(cV(r, 'ecer', 'user'), cV(r, 'ecer', 'date'), `${cV(r, 'ecer', 'namaproduk')} ${cV(r, 'ecer', 'catatan')}`, false, qW)) { jFil += net; profFil += net - q * N(cV(r, 'ecer', 'hargabeli')); ecQtyFil += q; } });
-    (K.db.pembelian || []).forEach(r => { if (isUserVisible(r, 'pembelian') && matchFilter(cV(r, 'pembelian', 'user'), cV(r, 'pembelian', 'date'), trxMeta('pembelian', r), false, qW)) bFil += trxNet('pembelian', r); });
-    (K.db.produk || []).forEach(r => { const s = Z(cV(r, 'produk', 'stok')); if (matchFilter('', '', `${cV(r, 'produk', 'namaproduk')} ${cV(r, 'produk', 'subkategori')} ${cV(r, 'produk', 'kategori')}`, true, qW, true)) { sStok += N(s); if (s > 0) { rCount++; eMod += s * N(cV(r, 'produk', 'hargabeli')); eJual += s * N(cV(r, 'produk', 'hargajual')); } } });
-    const sumQty = (sh, pt) => (K.db[sh] || []).reduce((a, r) => { const pr = K.db[pt]?.find(x => S2(trxIdOf(pt, x)) === S2(cV(r, sh, fkCol(sh)))), mp = findMasterProd(r, sh); return matchFilter('', pr ? cV(pr, pt, 'date') : '', `${cV(r, sh, 'namaproduk')} ${cV(r, sh, 'idproduk')} ${mp ? `${cV(mp, 'produk', 'kategori')} ${cV(mp, 'produk', 'subkategori')}` : ''}`, false, qW, true) ? a + N(cV(r, sh, 'qty')) : a; }, 0);
+    const beliItems = new Map();
+    (K.db.produk_beli || []).forEach(r => {
+      const pid = S2(cV(r, 'produk_beli', 'idpembelian')), q = N(cV(r, 'produk_beli', 'qty')), p = N(cV(r, 'produk_beli', 'hargabeli')), d = N(cV(r, 'produk_beli', 'diskon')), dLine = d > 0 ? (d < p ? d * q : d) : 0;
+      const cur = beliItems.get(pid) || { raw: 0, disc: 0 }, mp = getProd(cV(r, 'produk_beli', 'idproduk'), cV(r, 'produk_beli', 'namaproduk'));
+      cur.raw += q * p; cur.disc += dLine; beliItems.set(pid, cur);
+      r._mpKat = mp ? mp.kat : '';
+    });
+    (K.db.pembelian || []).forEach(r => {
+      const pid = S2(trxIdOf('pembelian', r)), dt = cV(r, 'pembelian', 'date');
+      if (pid) beliDates.set(pid, dt);
+      if (!isUserVisible(r, 'pembelian')) return;
+      const kId = cV(r, 'pembelian', 'idkontak'), meta = `${kId} ${kontakMap.get(S2(kId)) || ''} ${cV(r, 'pembelian', 'catatan')}`;
+      if (matchFilter(cV(r, 'pembelian', 'user'), dt, meta, false, qW)) { const it = beliItems.get(pid) || { raw: 0, disc: 0 }; bFil += Math.max(0, it.raw - it.disc - N(cV(r, 'pembelian', 'diskon'))); }
+    });
+    const sumQty = (sh, dMap) => (K.db[sh] || []).reduce((a, r) => {
+      const dt = dMap.get(S2(cV(r, sh, fkCol(sh)))) || '', kat = r._mpKat ?? (getProd(cV(r, sh, 'idproduk'), cV(r, sh, 'namaproduk'))?.kat || '');
+      return matchFilter('', dt, `${cV(r, sh, 'namaproduk')} ${cV(r, sh, 'idproduk')} ${kat}`, false, qW, true) ? a + N(cV(r, sh, 'qty')) : a;
+    }, 0);
     [
       ['saldo total', fmtNum(mAll + jAll - kAll - pAll), 'kas', 'saldo_total', 'saldo_total'], ['saldo filter', fmtNum(mFil + jFil - kFil - pFil), 'penjualan', 'saldo_filter', 'saldo_filter'],
-      ['user', K.u || 'admin', 'users', 'users', 'dash.users'], ['profit', fmtNum(profFil), 'penjualan', 'profit', 'profit'], ['kas masuk', fmtNum(mFil), 'kas', 'kas_masuk', 'kas_masuk'],
-      ['kas keluar', fmtNum(kFil), 'kas', 'kas_keluar', 'kas_keluar'], ['total penjualan', fmtNum(jFil), 'penjualan', 'total_penjualan', 'total_penjualan'],
-      ['total pembelian', fmtNum(bFil), 'pembelian', 'total_pembelian', 'total_pembelian'], ['total piutang', fmtNum(pFil), 'penjualan', 'piutang', 'total_piutang'],
-      ['stok masuk', fmtNum(sumQty('produk_beli', 'pembelian')), 'produk_beli', 'stok_masuk', 'stok_masuk'], ['stok keluar', fmtNum(sumQty('produk_jual', 'penjualan') + ecQtyFil), 'produk_jual', 'stok_keluar', 'stok_keluar'],
-      ['sisa stok', fmtNum(sStok), 'produk', 'sisa_stok', 'sisa_stok'], ['produk ready stok', rCount + ' item', 'produk', 'ready', 'ready'],
-      ['estimasi modal ready', fmtNum(eMod), 'produk', 'ready', 'modal_ready'], ['estimasi jual ready', fmtNum(eJual), 'produk', 'ready', 'jual_ready'],
-      ['estimasi profit ready', fmtNum(eJual - eMod), 'produk', 'ready', 'profit_ready']
+      ['pengguna', K.u || 'admin', 'users', 'users', 'dash.users'], ['laba', fmtNum(profFil), 'penjualan', 'profit', 'profit'], ['kas masuk', fmtNum(mFil), 'kas', 'kas_masuk', 'kas_masuk'],
+      ['kas keluar', fmtNum(kFil), 'kas', 'kas_keluar', 'kas_keluar'], ['penjualan', fmtNum(jFil), 'penjualan', 'total_penjualan', 'total_penjualan'],
+      ['pembelian', fmtNum(bFil), 'pembelian', 'total_pembelian', 'total_pembelian'], ['piutang', fmtNum(pFil), 'penjualan', 'piutang', 'total_piutang'],
+      ['stok masuk', fmtNum(sumQty('produk_beli', beliDates)), 'produk_beli', 'stok_masuk', 'stok_masuk'], ['stok keluar', fmtNum(sumQty('produk_jual', jualDates) + ecQtyFil), 'produk_jual', 'stok_keluar', 'stok_keluar'],
+      ['sisa stok', fmtNum(sStok), 'produk', 'sisa_stok', 'sisa_stok'], ['tersedia', String(rCount), 'produk', 'ready', 'ready'],
+      ['modal tersedia', fmtNum(eMod), 'produk', 'ready', 'modal_ready'], ['jual tersedia', fmtNum(eJual), 'produk', 'ready', 'jual_ready'],
+      ['laba tersedia', fmtNum(eJual - eMod), 'produk', 'ready', 'profit_ready']
     ].forEach(([l, v, s, slice, k]) => { if (hasAccess(k) && hasAccess(s)) dom.db.insertAdjacentHTML('beforeend', `<button data-a="nav" data-s="${esc(s)}" data-slice="${esc(slice)}">${esc(l)}: <b>${esc(v)}</b></button>`); });
     renderNavFooters();
   };
 
   const renderCmsDetail = () => {
     const r = K.db.cms?.[K.idx] || [], g = k => cV(r, 'cms', k), foto = isSafeUrl(g('foto')) ? g('foto') : '', file = g('file');
-    dom.fb.innerHTML = `<b>${esc(g('judul') || '-')}</b><small>${esc(g('date'))} ${g('user') ? '| ' + esc(g('user')) : ''} ${g('kategori') ? '| ' + esc(g('kategori')) : ''} ${g('status') ? '| [' + esc(g('status')) + ']' : ''}</small><p>${esc(g('konten'))}</p>${foto ? `<img src="${esc(foto)}" alt="cms"><br>` : ''}${file ? `<button data-a="dl-cms-file">unduh lampiran</button><br>` : ''}`;
-    addFooter('back', '<'); if (file) addFooter('dl-cms-file', 'unduh file'); addFooter('edit-cms', 'edit'); renderNavFooters();
+    dom.fb.innerHTML = `<b>${esc(g('judul') || '-')}</b><small>${esc(g('date'))} ${g('user') ? '| ' + esc(g('user')) : ''} ${g('kategori') ? '| ' + esc(g('kategori')) : ''} ${g('status') ? '| [' + esc(g('status')) + ']' : ''}</small><p>${esc(g('konten'))}</p>${foto ? `<img src="${esc(foto)}" alt="cms"><br>` : ''}${file ? `<button data-a="dl-cms-file">unduh</button><br>` : ''}`;
+    addFooter('back', '<'); if (file) addFooter('dl-cms-file', 'unduh'); addFooter('edit-cms', 'ubah'); renderNavFooters();
   };
 
   const renderFormBlock = (sh, row, idx, formCols) => {
@@ -476,31 +836,35 @@
       let val = (idx === -1 && c.indexOf(col) === 0 && sh !== 'skema') ? genId() : (row[c.indexOf(col)] ?? '');
       if (idx === -1 && K.prefill?.[col] != null) val = K.prefill[col];
       else if (idx === -1 && !val && DATE_RE.test(col)) val = today();
+      else if (idx === -1 && !val && sh === 'absen' && col === 'jam') val = nowTime();
       else if (idx === -1 && !val && col === 'user') val = K.u || 'admin';
+      else if (idx === -1 && !val && sh === 'printer' && col === 'role') val = getRole();
+      else if (idx === -1 && !val && sh === 'printer' && col === 'platform') val = 'bluetooth';
       else if (idx === -1 && !val && sh === 'cms' && col === 'status') val = 'publish';
       const dispVal = col === 'idkontak' && val ? (kontakLabel(findKontak(val)) || val) : val;
       const fType = colTypeOf(sh, col), isLong = fType === 'textarea', tag = isLong ? 'textarea' : 'input';
-      dom.fb.insertAdjacentHTML('beforeend', `<${tag} ${!isLong && fType ? `type="${esc(fType)}"` : ''} placeholder="${esc(col === 'idkontak' ? 'kontak (id / nama / alamat / hp)' : col)}" value="${esc(dispVal)}" data-col="${esc(col)}" data-sh="${esc(sh)}">${isLong ? esc(dispVal) : ''}</${tag}>`);
+      dom.fb.insertAdjacentHTML('beforeend', `<${tag} ${!isLong && fType ? `type="${esc(fType)}"` : ''} placeholder="${esc(col)}" value="${esc(dispVal)}" data-col="${esc(col)}" data-sh="${esc(sh)}">${isLong ? esc(dispVal) : ''}</${tag}>`);
       if (fType === 'password') { const i = qForm(col), w = Object.assign(document.createElement('span'), { className: 'pw' }); i.replaceWith(w); w.innerHTML = '<button data-a="eye">👁</button>'; w.prepend(i); }
       updateFormThumb(qForm(col));
     });
-    if (formCols.some(k => /foto/i.test(k))) { addFooter('cam', 'kamera', sh); addFooter('pic', 'file foto', sh); }
-    if (formCols.some(k => /file/i.test(k))) addFooter('doc-upload', 'upload berkas', sh);
-    if (formCols.some(k => GEO_RE.test(k))) { addFooter('gps', 'gps', sh); if (/(-?\d+\.\d+),\s*(-?\d+\.\d+)/.test(formCols.map(col => row[c.indexOf(col)] || '').join(' '))) addFooter('navigasi', 'navigasi', sh); }
+    if (formCols.some(k => /foto/i.test(k))) { addFooter('cam', 'kamera', sh); addFooter('pic', 'foto', sh); }
+    if (formCols.some(k => /file/i.test(k))) addFooter('doc-upload', 'berkas', sh);
+    if (formCols.some(k => GEO_RE.test(k))) { addFooter('gps', 'gps', sh); if (/(-?\d+\.\d+),\s*(-?\d+\.\d+)/.test(formCols.map(col => row[c.indexOf(col)] || '').join(' '))) addFooter('navigasi', 'peta', sh); }
   };
 
   const renderForm = () => {
-    if (!K.u) { dom.fb.innerHTML = '<input placeholder="user" autocomplete="off" data-f="user"><span class="pw"><input type="password" placeholder="password" data-f="password"><button data-a="eye">👁</button></span>'; addFooter('login', 'login'); addFooter('reg', 'register'); addFooter('bypass', 'bypass admin'); return; }
+    if (!K.u) { dom.fb.innerHTML = '<input placeholder="pengguna" autocomplete="off" data-f="user"><span class="pw"><input type="password" placeholder="sandi" data-f="password"><button data-a="eye">👁</button></span>'; addFooter('login', 'masuk'); addFooter('reg', 'daftar'); addFooter('bypass', 'admin'); return; }
     if (K.cur === 'cms' && K.v === 'cms_detail') return renderCmsDetail();
     const bypassAdd = K.idx === -1 && ['produk', 'kas', 'skema'].includes(K.cur), formCols = bypassAdd ? fvis() : fvis().filter(col => hasAccess(col, K.cur));
     const row = hasRowIdx() ? (K.db[K.cur][K.idx] || []) : [], isDraft = isTrx() && S2(cV(row, K.cur, 'status')) === 'draft';
-    msg(); addFooter('back', '<'); addFooter('save-row', 'save'); renderFormBlock(K.cur, row, K.idx, formCols);
-    if (K.idx === -1 && getRoleRules().includes('wajiblokasi')) { const loc = qForm(GEO_RE); if (loc && !loc.value) fillGps(loc, true, 'here()'); }
-    if (K.cur === 'produk') addFooter('gimg', 'gimg');
-    if (K.cur === 'kontak' && hasRowIdx()) addFooter('kontak-trx', 'trx');
+    msg(); addFooter('back', '<'); addFooter('save-row', 'simpan'); renderFormBlock(K.cur, row, K.idx, formCols);
+    if (K.idx === -1 && (getRoleRules().includes('wajibkoordinat') || getRoleRules().includes('wajiblokasi'))) { const loc = qForm(GEO_RE); if (loc && !loc.value) fillGps(loc, true, 'here()'); }
+    if (K.cur === 'produk') addFooter('gimg', 'gambar');
+    if (K.cur === 'kontak' && hasRowIdx()) addFooter('kontak-trx', 'transaksi');
     if (K.cur === 'produk' && hasRowIdx()) [['jual-prod', 'jual'], ['beli-prod', 'beli'], ['ecer-prod', 'ecer']].forEach(([a, t]) => addFooter(a, t));
-    if (STOCK_SHEETS.includes(K.cur) && masterProdIdx(row, K.cur) >= 0) addFooter('edit-prod', 'edit produk');
-    if (hasRowIdx()) { if (!isDraft) addFooter('dup-row', 'dup'); addFooter('del-row', K.conf === 'del' ? 'sure?' : 'del'); }
+    if (STOCK_SHEETS.includes(K.cur) && masterProdIdx(row, K.cur) >= 0) addFooter('edit-prod', 'produk');
+    if (isTrx() && hasRowIdx()) addFooter('show-inv', 'inv');
+    if (hasRowIdx()) { if (!isDraft) addFooter('dup-row', 'duplikat'); addFooter('del-row', K.conf === 'del' ? 'yakin?' : 'hapus'); }
     renderNavFooters();
   };
 
@@ -510,12 +874,13 @@
     document.body.dataset.cart = isCart ? '1' : '0';
     if (isCart) {
       K.parent = { type: pType, id: op.id, open: true };
-      const pIdx = (K.db[pType] || []).indexOf(op.row), pFormCols = fvis(pType).filter(col => hasAccess(col, pType)), isDraft = S2(cV(op.row, pType, 'status')) === 'draft';
-      addFooter('back', '<'); addFooter('add-cart-item', '+item'); addFooter('cart-save-trx', 'save', pType); renderFormBlock(pType, op.row, pIdx, pFormCols); addFooter('pay-pas', 'pas', pType);
+      const pIdx = (K.db[pType] || []).indexOf(op.row), pFormCols = fvis(pType).filter(col => hasAccess(col, pType));
+      addFooter('back', '<'); addFooter('add-cart-item', '+barang'); addFooter('cart-save-trx', 'simpan', pType); renderFormBlock(pType, op.row, pIdx, pFormCols); addFooter('pay-pas', 'pas', pType);
       if (pType === 'penjualan') addFooter('show-nota', 'nota', pType);
-      addFooter('cicil', 'cicil', pType); if (!isDraft) addFooter('print', 'print', pType); addFooter('cart-del-trx', K.conf === 'cart-del-trx' ? 'sure?' : 'del', pType);
+      addFooter('show-inv', 'inv', pType);
+      addFooter('cicil', 'cicil', pType); addFooter('cart-del-trx', K.conf === 'cart-del-trx' ? 'yakin?' : 'hapus', pType);
       dom.fb.hidden = false; const { cogs, pot } = calcItems(pType, op.id), net = trxNet(pType, op.row);
-      msg(`total: ${fmtNum(net)}${hasAccess('profit', pType) ? ` | profit: ${fmtNum(pType === 'penjualan' ? (net - cogs) : (pot - net))}` : ''}`);
+      msg(`total: ${fmtNum(net)}${hasAccess('profit', pType) ? ` | laba: ${fmtNum(pType === 'penjualan' ? (net - cogs) : (pot - net))}` : ''}`);
     }
     const c = cols(), vCols = vis(), rows = K.db[K.cur] || [], matched = queryRows(), vIdxs = c.map((col, i) => vCols.includes(col) ? i : -1).filter(i => i !== -1), eff = vIdxs.length ? vIdxs : [0], imgI = cI(K.cur, 'foto') !== -1 ? cI(K.cur, 'foto') : cI(K.cur, 'foto_url'), cmsFotoI = K.cur === 'cms' ? cI('cms', 'foto') : -1, limit = Math.min(K.page * 25, matched.length);
     const addThumb = (el, src, alt) => { const im = Object.assign(document.createElement('img'), { src, alt, onerror: () => im.remove() }); el.appendChild(im); };
@@ -529,49 +894,67 @@
       }
       dom.ls.appendChild(el);
     }
-    if (isBulkEdit) { addFooter('back', '<'); addFooter('save-bulk', 'save'); } else renderNavFooters();
-    if (limit < matched.length) addFooter('more', 'more');
+    if (isBulkEdit) { addFooter('back', '<'); addFooter('save-bulk', 'simpan'); } else renderNavFooters();
+    if (limit < matched.length) addFooter('more', 'lagi');
   };
 
-  const renderNota = () => { msg(); dom.tape.textContent = K.receiptRaw; addFooter('back', '<'); addFooter('rawbt', 'rawbt'); addFooter('jpg', 'jpg'); addFooter('print', 'print'); renderNavFooters(); };
+  const renderNota = () => {
+    msg(); dom.tape.textContent = K.receiptRaw; addFooter('back', '<');
+    if (!K.isInv) addFooter('ble', 'cetak');
+    addFooter('print-browser', 'print'); addFooter('jpg', 'gambar'); renderNavFooters();
+  };
+  const renderPrinter = () => {
+    const st = bleSnap.printers.length ? bleSnap : PrinterBLE.getState(), bleMap = new Map(st.printers.map(p => [S2(p.id), p]));
+    const rows = rolePrinterRows(), aktRow = activePrinterRow(), aktId = aktRow ? (cV(aktRow, 'printer', 'idprinter') || aktRow[0] || '') : '';
+    if (bleSnap.status) msg(bleSnap.status);
+    rows.forEach(r => {
+      const id = cV(r, 'printer', 'idprinter') || r[0] || '', nm = cV(r, 'printer', 'nama') || id, plat = S2(cV(r, 'printer', 'platform')) || 'bluetooth', akt = S2(id) === S2(aktId), bp = bleMap.get(S2(id));
+      const tag = plat === 'browser' ? (akt ? '✓ aktif' : '') : (akt ? (bp?.connected ? '✓ terhubung' : bp?.hasSession ? '✓ aktif' : '✓ perlu aktivasi') : (bp?.connected ? 'terhubung' : ''));
+      dom.db.insertAdjacentHTML('beforeend', `<button data-a="printer-pick" data-id="${esc(id)}">${esc(nm)} (${esc(plat)})${tag ? ` <b>[${tag}]</b>` : ''}</button>`);
+    });
+    if (!rows.length) dom.db.insertAdjacentHTML('beforeend', '<button data-a="ble-add">+ printer bluetooth</button><button data-a="browser-add">+ printer browser</button>');
+    addFooter('back', '<'); addFooter('ble-add', '+ bluetooth'); addFooter('browser-add', '+ browser');
+    if (aktId) { addFooter('printer-test', 'uji cetak'); addFooter('printer-del', K.conf === 'printer-del' ? 'yakin?' : 'hapus'); }
+    renderNavFooters();
+  };
   const compactFooter = () => {
     const btns = [...dom.ft.querySelectorAll('button[data-a]')]; if (btns.length <= 4) return;
-    const sel = Object.assign(document.createElement('select'), { innerHTML: '<option value="" disabled selected>act</option>' }); sel.dataset.a = 'ft-sel';
+    const sel = Object.assign(document.createElement('select'), { innerHTML: '<option value="" disabled selected>aksi</option>' }); sel.dataset.a = 'ft-sel';
     btns.slice(4).forEach((b, i) => { const opt = Object.assign(document.createElement('option'), { value: String(i), textContent: b.textContent, hidden: b.hidden }); opt._btn = b; b.hidden = true; sel.appendChild(opt); });
     dom.ft.appendChild(sel);
   };
   const updateFormThumb = inp => {
     if (!inp) return; const col = inp.dataset.col || '', val = (inp.value || '').trim(); let th = dom.fb.querySelector(`img[data-thumb-col="${CSS.escape(col)}"]`);
-    if (val && (/foto/i.test(col) || isSafeUrl(val))) { if (!th) { th = Object.assign(document.createElement('img'), { alt: 'thumb', onerror: () => th.remove() }); th.dataset.thumbCol = col; inp.insertAdjacentElement('afterend', th); } th.src = val; } else th?.remove();
+    if (val && (/foto/i.test(col) || isSafeUrl(val))) { if (!th) { th = Object.assign(document.createElement('img'), { alt: '', onerror: () => th.remove() }); th.dataset.thumbCol = col; inp.insertAdjacentElement('afterend', th); } th.src = val; } else th?.remove();
   };
-  const persist = vs => { clearAcCache(); try { L.setItem('apex', JSON.stringify({ cur: K.cur, u: K.u, shs: K.shs, cols: K.cols, vis: K.vis, fvis: K.fvis, dl: K.dl, tp: K.tp, parent: K.parent, grid: K.grid, df: K.df })); } catch {} idbWrite('kv', s => s.put(K.db, 'apex_matrix'), () => { if (vs) L.vs = vs; bc.postMessage('synced'); }); };
+  const persist = vs => { clearAcDom(true); try { L.setItem('apex', JSON.stringify({ cur: K.cur, u: K.u, shs: K.shs, cols: K.cols, vis: K.vis, fvis: K.fvis, dl: K.dl, tp: K.tp, parent: K.parent, grid: K.grid, df: K.df })); } catch {} idbWrite('kv', s => s.put(K.db, 'apex_matrix'), () => { if (vs) L.vs = vs; bc.postMessage('synced'); }); };
 
   const render = () => {
-    K.row = hasRowIdx() ? K.db[K.cur]?.[K.idx] || null : null; dom.act.value = ''; dom.fb.innerHTML = dom.ft.innerHTML = dom.db.innerHTML = dom.ls.innerHTML = ''; document.body.dataset.grid = K.grid ? '1' : '0'; document.body.dataset.cart = '0';
+    K.row = hasRowIdx() ? K.db[K.cur]?.[K.idx] || null : null; dom.act.value = ''; dom.fb.innerHTML = dom.ft.innerHTML = dom.db.innerHTML = dom.ls.innerHTML = ''; document.body.dataset.grid = K.grid ? '1' : '0'; document.body.dataset.cart = '0'; document.body.dataset.inv = K.v === 'nota' && K.isInv ? '1' : '0';
     if (!K.u) { dom.h.hidden = dom.tools.hidden = dom.db.hidden = dom.bn.hidden = dom.ls.hidden = true; dom.fb.hidden = false; renderForm(); compactFooter(); fitButtons(); return; }
-    const isF = K.v === 'cms_detail' || K.idx !== null, m = K.v === 'menu' ? 'menu' : K.v === 'dash' ? 'dash' : K.v === 'nota' ? 'nota' : isF ? 'form' : K.v === 'edit' ? 'edit' : 'list';
-    dom.h.hidden = m === 'form'; dom.tools.hidden = m !== 'list' && m !== 'edit'; dom.fb.hidden = m !== 'form'; dom.db.hidden = m !== 'dash'; dom.bn.hidden = m !== 'nota'; dom.ls.hidden = m !== 'list' && m !== 'edit';
+    const isF = K.v === 'cms_detail' || K.idx !== null, m = K.v === 'menu' ? 'menu' : K.v === 'dash' ? 'dash' : K.v === 'nota' ? 'nota' : K.v === 'printer' ? 'printer' : isF ? 'form' : K.v === 'edit' ? 'edit' : 'list';
+    dom.h.hidden = m === 'form'; dom.tools.hidden = m !== 'list' && m !== 'edit'; dom.fb.hidden = m !== 'form'; dom.db.hidden = m !== 'dash' && m !== 'printer'; dom.bn.hidden = m !== 'nota'; dom.ls.hidden = m !== 'list' && m !== 'edit';
     renderChrome();
-    if (m === 'menu') { addFooter('back', '<'); addFooter('theme', getTheme() === 'dark' ? 'light mode' : 'dark mode'); addFooter('reset-db', 'reset db'); addFooter('logout', 'logout'); if (isAdmin()) addFooter('sync-gas', 'sync sheet'); }
-    else if (m === 'dash') renderDash(); else if (m === 'nota') renderNota(); else if (m === 'form') renderForm(); else renderList(m === 'edit');
+    if (m === 'menu') { addFooter('back', '<'); addFooter('v-printer', 'printer'); addFooter('theme', getTheme() === 'dark' ? 'terang' : 'gelap'); addFooter('reset-db', 'reset db'); addFooter('logout', 'keluar'); if (isAdmin()) addFooter('sync-gas', 'sinkron sheet'); }
+    else if (m === 'printer') renderPrinter(); else if (m === 'dash') renderDash(); else if (m === 'nota') renderNota(); else if (m === 'form') renderForm(); else renderList(m === 'edit');
     compactFooter(); fitButtons();
   };
-
   const saveRecord = (sh, idx) => {
     if (idx >= 0 && !K.db[sh]?.[idx]) return;
     const c = cols(sh), oldRow = idx >= 0 && K.db[sh]?.[idx] ? K.db[sh][idx].slice() : null, row = Object.assign(new Array(c.length).fill(''), (oldRow || []).slice(0, c.length));
     if (idx === -1 && K.prefill) c.forEach((col, ci) => { if (K.prefill[col] != null) row[ci] = String(K.prefill[col]); });
     qForm().forEach(inp => { const ci = c.indexOf(inp.dataset.col); if (ci !== -1) row[ci] = inp.dataset.col === 'idkontak' ? resolveKontakId(inp.value) : inp.value.trim(); });
     if (sh !== 'produk' && c.some(k => ['idproduk', 'namaproduk'].includes(k))) { const mp = findMasterProd(row, sh); if (mp) ['idproduk', 'namaproduk', 'hargabeli', 'hargajual'].forEach(k => { const ci = c.indexOf(k); if (ci !== -1 && !row[ci]) row[ci] = cV(mp, 'produk', k); }); }
-    if (sh === 'skema') { row[0] = S2(row[0]); if (!row[0]) return msg('nama sheet wajib diisi'); [1, 2, 3, 4].forEach(i => { row[i] = String(row[i] || '').split(',').map(S2).filter(Boolean).join(','); }); if (row[5] !== undefined) row[5] = tpStr(parseTp(row[5])); if (!row[1]) return msg('kolom wajib diisi'); }
-    if (row[0] && (K.db[sh] || []).some((r, i) => i !== idx && S2(r[0]) === S2(row[0]))) return msg('id sudah ada');
+    if (sh === 'skema') { row[0] = S2(row[0]); if (!row[0]) return msg('sheet wajib'); [1, 2, 3, 4].forEach(i => { row[i] = String(row[i] || '').split(',').map(S2).filter(Boolean).join(','); }); if (row[5] !== undefined) row[5] = tpStr(parseTp(row[5])); if (!row[1]) return msg('kolom wajib'); }
+    if (row[0] && (K.db[sh] || []).some((r, i) => i !== idx && S2(r[0]) === S2(row[0]))) return msg('id duplikat');
     const rules = getRoleRules(), valOf = k => row[c.indexOf(k)] || '', geoCol = c.find(k => GEO_RE.test(k)), fotoCol = c.find(k => /foto/i.test(k));
-    if (sh === 'roles' && !valOf('hide')) return msg('kolom hide wajib diisi');
+    if (sh === 'roles' && !valOf('hide')) return msg('hide wajib');
     if (c.includes('qty') && N(valOf('qty')) <= 0) return msg('qty wajib > 0');
-    if (rules.includes('wajiblokasi') && geoCol && !valOf(geoCol)) return msg('lokasi kosong');
-    if (rules.includes('wajibfoto') && fotoCol && (!valOf(fotoCol) || !isSafeUrl(valOf(fotoCol)))) return msg('foto kosong');
-    if (rules.includes('wajibkontak') && c.includes('idkontak') && !valOf('idkontak')) return msg('idkontak kosong');
-    if (rules.includes('wajibabsen') && ['penjualan', 'kas', 'pembelian'].includes(sh) && !(K.db.absen || []).some(a => S2(cV(a, 'absen', 'user')) === S2(K.u || 'admin') && cV(a, 'absen', 'date') === today())) return msg('absen dulu');
+    if ((rules.includes('wajibkoordinat') || rules.includes('wajiblokasi')) && geoCol && !valOf(geoCol)) return msg('koordinat wajib');
+    if (rules.includes('wajibfoto') && fotoCol && (!valOf(fotoCol) || !isSafeUrl(valOf(fotoCol)))) return msg('foto wajib');
+    if (rules.includes('wajibkontak') && c.includes('idkontak') && !valOf('idkontak')) return msg('kontak wajib');
+    if (rules.includes('wajibabsen') && ['penjualan', 'kas', 'pembelian'].includes(sh) && !todayAbsen().some(a => S2(cV(a, 'absen', 'tipe')) === 'masuk')) return msg('absen masuk dulu');
+    if (sh === 'absen' && idx === -1) { const aErr = checkAbsenRule(valOf('tipe'), geoCol ? valOf(geoCol) : ''); if (aErr) return msg(aErr); }
     if (rules.includes('wajibstok') && ['produk_jual', 'ecer'].includes(sh)) { const pRow = findMasterProd(row, sh), same = oldRow && S2(cV(oldRow, sh, 'idproduk')) === S2(valOf('idproduk')), need = N(valOf('qty')) - (same ? N(cV(oldRow, sh, 'qty')) : 0); if (pRow && need > Z(cV(pRow, 'produk', 'stok'))) return msg('stok kurang'); }
     const [pType, fk] = parentRel(sh), pId = pType ? (valOf(fk) || K.parent?.id) : null;
     if (pType && idx === -1) {
@@ -580,16 +963,17 @@
       const fkI = c.indexOf(fk); if (fkI !== -1 && !row[fkI]) row[fkI] = K.parent.id;
     }
     if (!row[0]) row[0] = genId();
-    if (isTrx(sh)) { const sI = cI(sh, 'status'), net = trxNet(sh, row), paid = paidOf(sh, row), kId = cV(row, sh, 'idkontak'); if (sI > -1) row[sI] = statusFor(net, paid, kId); if ((row[sI] === 'piutang' || (net > 0 && paid < net)) && cI(sh, 'idkontak') !== -1 && !kId) return msg('piutang butuh kontak'); }
+    if (isTrx(sh)) { const sI = cI(sh, 'status'), net = trxNet(sh, row), paid = paidOf(sh, row), kId = cV(row, sh, 'idkontak'); if (sI > -1) row[sI] = statusFor(net, paid, kId); if ((row[sI] === 'piutang' || (net > 0 && paid < net)) && cI(sh, 'idkontak') !== -1 && !kId) return msg('piutang wajib kontak'); }
     if (idx === -1) { syncMasterProduk(sh, null, row); K.db[sh].push(row); save(row, sh, 2); }
     else if (idx >= 0) { syncMasterProduk(sh, oldRow, row); if (oldRow && S2(oldRow[0]) !== S2(row[0])) save(oldRow, sh, 0); K.db[sh][idx] = row; save(row, sh, 1); }
     K.db[sh] = dedupeRows(K.db[sh]);
+    if (sh === 'printer') { if (S2(valOf('aktif')) === 'ya') setActivePrinterForRole(S2(valOf('role')), row[0]); syncPrinterRows(); }
     if (sh === 'skema') { if (oldRow?.[0] && oldRow[0] !== row[0]) dropDynamicSheet(S2(oldRow[0])); applySchemaTable(); syn(); }
     if (pType && (pId || K.parent?.id)) syncTrx(pType, false, pId || K.parent?.id);
     if (isTrx(sh) && trxIdOf(sh, row)) { syncTrx(sh, true, trxIdOf(sh, row)); if (!isOpenStatus(cV(row, sh, 'status'))) K.parent = null; }
     if (sh === 'cicil' && cV(row, 'cicil', 'idpenjualan')) syncTrx('penjualan', true, cV(row, 'cicil', 'idpenjualan'));
     persist(); K.prefill = K.conf = null;
-    if (sh === 'penjualan' && trxIdOf(sh, row)) { K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); render(); }
+    if (sh === 'penjualan' && trxIdOf(sh, row)) { K.isInv = false; K.receiptRaw = formatNota(trxIdOf(sh, row)); setView('nota', null); render(); }
     else if (sh === 'pembelian' || pType) go('list', 'produk', '', null, true);
     else go('list', sh);
   };
@@ -598,18 +982,19 @@
   let authBusy = false;
   const withUser = async (u, fn) => { if (authBusy) return; authBusy = true; try { if (!findUser(u)) await syn(); if (!K.u) fn(findUser(u)); } finally { authBusy = false; } };
   const addUser = (u, role, pw) => { const row = userRow(u, role, pw); (K.db.users = K.db.users || []).push(row); save(row, 'users', 2); };
-  const finishAuth = u => { K.u = L.u = u; K.parent = K.prev = null; clearAcCache(); persist(); syn(); go('dash'); msg(); };
+  const finishAuth = u => { K.u = L.u = u; K.parent = K.prev = null; clearAcDom(true); syncPrinterRows(); persist(); syn(); go('dash'); msg(); };
   const actions = {
     eye: b => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; },
     closemsg: () => { K.conf = null; msg(); }, refresh: async () => { await syn(); render(); }, scan: startScan, 'stop-scan': stopScan,
-    login: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('user required'); return withUser(u, f => { if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('password salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { addUser('admin', 'admin', 'admin'); finishAuth('admin'); } else msg('user tidak terdaftar'); }); },
-    reg: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('user required'); return withUser(u, f => { if (f) return msg('user sudah ada'); addUser(u, 'user', p); finishAuth(u); }); },
+    login: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('pengguna wajib'); return withUser(u, f => { if (f) { const pw = cV(f, 'users', 'password'); if (pw && pw !== p) return msg('sandi salah'); finishAuth(f[0]); } else if (!K.db.users?.length && u === 'admin') { addUser('admin', 'admin', 'admin'); finishAuth('admin'); } else msg('tidak terdaftar'); }); },
+    reg: () => { const u = S2(authField('user')), p = authField('password'); if (!u) return msg('pengguna wajib'); return withUser(u, f => { if (f) return msg('sudah ada'); addUser(u, 'user', p); finishAuth(u); }); },
     bypass: () => withUser('admin', f => { if (!f) addUser('admin', 'admin', 'admin'); finishAuth('admin'); }),
     back: () => { stopScan(); K.prefill = K.conf = null; if (K.v === 'menu') { dom.q.value = ''; return go('dash'); } if (K.v === 'cms_detail' || K.idx !== null) return go('list'); if (K.parent) { K.parent = null; persist(); } if (K.prev && K.prev.v !== K.v) { const p = K.prev; K.prev = null; return go(p.v, p.cur, p.slice || ''); } if (K.v !== 'dash') go('dash'); },
     menu: () => { K.v = K.v === 'menu' ? 'dash' : 'menu'; dom.q.value = ''; render(); },
     theme: () => { const t = getTheme() === 'dark' ? 'light' : 'dark'; L.theme = t; applyTheme(t); render(); },
     'df-today': () => { K.df.from = K.df.to = today(); persist(); render(); }, 'df-clear': () => { K.df = { u: '', from: '', to: '', kat: '' }; persist(); render(); },
-    'v-dash': () => go('dash'), 'v-kas': () => { if (!K.shs.includes('kas')) K.shs.push('kas'); go('form', 'kas', '', -1); }, 'v-shop': () => go('list', 'produk', '', null, true),
+    absen: b => quickAbsen(b.dataset.t || 'masuk'),
+    'v-dash': () => go('dash'), 'v-printer': () => { syncPrinterRows(); setView('printer'); render(); }, 'v-kas': () => { if (!K.shs.includes('kas')) K.shs.push('kas'); go('form', 'kas', '', -1); }, 'v-shop': () => go('list', 'produk', '', null, true),
     'v-jual': () => { const op = getOpenTrx('penjualan'); if (op) K.parent = { type: 'penjualan', id: op.id, open: true }; go('list', 'produk_jual', '', null, false); },
     'v-beli': () => { const op = getOpenTrx('pembelian'); if (op) K.parent = { type: 'pembelian', id: op.id, open: true }; go('list', 'produk_beli', '', null, false); },
     'save-row': () => saveRecord(K.cur, K.idx), 'cart-save-trx': () => { const t = getActiveTrx(); if (t) saveRecord(t.t, t.idx); },
@@ -625,6 +1010,7 @@
       const target = hasRowIdx() ? K.db[K.cur][K.idx] : null; if (!target) return;
       const id = isTrx() ? trxIdOf(K.cur, target) : (K.cur === 'kontak' ? (cV(target, 'kontak', 'idkontak') || target[0]) : target[0]), [pType, fk] = parentRel(K.cur), pid = pType ? (cV(target, K.cur, fk) || K.parent?.id) : null, delCicilJual = K.cur === 'cicil' ? cV(target, 'cicil', 'idpenjualan') : null;
       dropRows(K.cur, r => r === target);
+      if (K.cur === 'printer' && id) { PrinterBLE.hapus(id); syncPrinterRows(); }
       if (K.cur === 'skema') { dropDynamicSheet(S2(id)); applySchemaTable(); syn(); }
       if (isTrx() && id) dropTrxDeps(K.cur, id);
       if (K.cur === 'kontak' && id) ['penjualan', 'pembelian', 'cicil'].forEach(sh => { const ki = cI(sh, 'idkontak'); if (ki !== -1) (K.db[sh] || []).forEach(r => { if (S2(r[ki]) === S2(id)) { r[ki] = ''; save(r, sh, 1); } }); });
@@ -634,35 +1020,76 @@
     'dup-row': () => { if (hasRowIdx()) { const old = (K.db[K.cur][K.idx] || []).slice(); K.prefill = Object.fromEntries(cols().map((col, i) => [col, i === 0 ? genId() : (old[i] || '')])); setView('form', -1); render(); } },
     'pay-pas': () => { const t = getActiveTrx(), bayar = qForm('bayar'); if (bayar && t?.r) bayar.value = String(Math.max(0, trxNet(t.t, t.r) + N(cV(t.r, t.t, 'diskon')) - N(qForm('diskon')?.value || cV(t.r, t.t, 'diskon')))); },
     cicil: () => { const t = getActiveTrx(); if (!t?.r) return; const pid = trxIdOf('penjualan', t.r); if (!pid) return; if (!K.shs.includes('cicil')) K.shs.push('cicil'); const rem = Math.max(0, trxNet('penjualan', t.r) - paidOf('penjualan', t.r)); K.cur = 'cicil'; K.prefill = { idpenjualan: pid, idkontak: cV(t.r, 'penjualan', 'idkontak'), date: today(), user: K.u || 'admin', jumlah: rem > 0 ? String(rem) : '' }; setView('form', -1); render(); },
-    'show-nota': () => { const pid = (K.cur === 'penjualan' && hasRowIdx()) ? trxIdOf('penjualan', K.db.penjualan[K.idx]) : (K.parent?.type === 'penjualan' ? K.parent.id : trxIdOf('penjualan', K.db.penjualan?.[0])); if (pid) { K.receiptRaw = formatNota(pid); setView('nota', null); render(); } },
-    rawbt: () => { if (!K.receiptRaw) return; const u = encodeURIComponent(K.receiptRaw.trim() + '\r\n\r\n\r\n'); location.href = /Android/i.test(navigator.userAgent) ? `intent:${u}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;` : `rawbt:${u}`; },
-    jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280; can.height = lines.length * lh + 4; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, 0, i * lh + 2)); can.toBlob(blob => { if (!blob) return; const dlPng = () => triggerLink(URL.createObjectURL(blob), `nota_${Date.now()}.png`, true); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
-    print: () => W.print(),
+    'show-nota': () => { const pid = (K.cur === 'penjualan' && hasRowIdx()) ? trxIdOf('penjualan', K.db.penjualan[K.idx]) : (K.parent?.type === 'penjualan' ? K.parent.id : trxIdOf('penjualan', K.db.penjualan?.[0])); if (pid) { K.isInv = false; K.receiptRaw = formatNota(pid); setView('nota', null); render(); } },
+    'show-inv': () => { const t = isTrx() ? K.cur : (K.parent?.type || 'penjualan'), pid = (isTrx() && hasRowIdx()) ? trxIdOf(t, K.db[t][K.idx]) : (K.parent?.id || trxIdOf(t, K.db[t]?.[0])); if (pid) { K.isInv = true; K.receiptRaw = formatInvoice(t, pid); setView('nota', null); render(); } },
+    ble: async () => {
+      if (!K.receiptRaw) return;
+      const ap = activePrinterRow(), plat = S2(cV(ap, 'printer', 'platform'));
+      if (plat === 'browser') return printBrowser58();
+      try { await PrinterBLE.cetak(K.receiptRaw); msg('tercetak'); } catch (e) { msg(e?.message || 'gagal cetak'); }
+    },
+    'print-browser': () => printBrowser58(),
+    'ble-add': async () => { try { const e = await PrinterBLE.tambah(); savePrinterRow(e.id, e.name, true, 'bluetooth'); render(); msg(`terhubung: ${e.name}`); } catch (e) { if (e?.name !== 'NotFoundError') msg(e?.message || 'gagal tambah printer'); } },
+    'browser-add': async () => {
+      let name = '', id = '';
+      if (typeof navigator.printers?.getPrinters === 'function') {
+        try { const list = await navigator.printers.getPrinters(); if (list?.[0]) { name = list[0].name || ''; id = list[0].id || ''; } } catch {}
+      }
+      if (!name && navigator.usb?.requestDevice) {
+        try { const dev = await navigator.usb.requestDevice({ filters: [{ classCode: 7 }] }); if (dev) { name = [dev.manufacturerName, dev.productName].filter(Boolean).join(' ') || 'Printer USB Windows'; id = dev.serialNumber || `${dev.vendorId}:${dev.productId}`; usbPrinters.set(id, dev); } } catch (e) { if (e?.name !== 'NotFoundError') msg(e?.message || ''); }
+      }
+      if (!name && /Win/i.test(navigator.platform || navigator.userAgent)) {
+        try { W.open('ms-settings:printers', '_blank'); } catch {}
+      }
+      const nm = prompt('Nama printer Windows / Browser:', name || 'Printer Windows 58mm');
+      if (nm === null) return;
+      const finalName = nm.trim() || 'Printer Windows 58mm';
+      savePrinterRow(id || genId(), finalName, true, 'browser'); render(); msg(`aktif: ${finalName}`);
+    },
+    'printer-pick': async b => {
+      const id = b.dataset.id; if (!id) return;
+      const row = rolePrinterRows().find(r => S2(cV(r, 'printer', 'idprinter') || r[0]) === S2(id)); if (!row) return;
+      const nm = cV(row, 'printer', 'nama') || id, plat = S2(cV(row, 'printer', 'platform')) || 'bluetooth';
+      savePrinterRow(id, nm, true, plat);
+      if (plat === 'browser') { render(); return msg(`aktif: ${nm}`); }
+      try { await PrinterBLE.pilih(id); render(); } catch (e) { render(); msg(e?.message || 'gagal hubungkan'); }
+    },
+    'printer-test': async () => {
+      const st = getStore(), txt = `${st.name}\nTes Printer\n${today()} ${nowTime()}\n--------------------------------`, ap = activePrinterRow(), plat = S2(cV(ap, 'printer', 'platform'));
+      if (plat === 'browser') return printBrowser58(txt);
+      try { await PrinterBLE.cetak(txt); msg('tes cetak berhasil'); } catch (e) { msg(e?.message || 'gagal tes cetak'); }
+    },
+    'printer-del': () => {
+      const ap = activePrinterRow(), id = ap ? (cV(ap, 'printer', 'idprinter') || ap[0] || '') : ''; if (!id) return;
+      if (K.conf !== 'printer-del') { K.conf = 'printer-del'; return render(); }
+      K.conf = null; PrinterBLE.hapus(id); dropRows('printer', r => S2(r[0]) === S2(id)); syncPrinterRows(); persist(); render();
+    },
+    jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, pad = K.isInv ? 16 : 2, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = (Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280) + pad * 2; can.height = lines.length * lh + pad * 2; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, pad, i * lh + pad)); can.toBlob(blob => { if (!blob) return; const dlPng = () => triggerLink(URL.createObjectURL(blob), `${K.isInv ? 'inv' : 'nota'}_${Date.now()}.png`, true); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
     'reset-db': async () => {
       if (!String(K.conf).startsWith('reset')) { K.conf = 'reset-db'; return msg('reset? klik lagi'); }
       const forced = K.conf === 'reset-force'; K.conf = null; await syn();
-      if (!forced && (await idbRead('mut')).length) { K.conf = 'reset-force'; return msg('ada data belum terkirim! klik lagi untuk tetap hapus'); }
+      if (!forced && (await idbRead('mut')).length) { K.conf = 'reset-force'; return msg('belum terkirim! klik lagi'); }
       ['kv', 'mut'].forEach(st => idbWrite(st, s => s.clear())); K.shs.forEach(s => { K.db[s] = []; }); L.vs = '[]'; applySchemaTable(); persist(); render(); await syn(); render();
     },
-    'sync-gas': async () => { if (!isAdmin()) return; if (K.conf !== 'sync-gas') { K.conf = 'sync-gas'; return msg('spreadsheet akan menimpa D1. klik lagi'); } K.conf = null; await syn(true); render(); },
+    'sync-gas': async () => { if (!isAdmin()) return; if (K.conf !== 'sync-gas') { K.conf = 'sync-gas'; return msg('timpa D1? klik lagi'); } K.conf = null; await syn(true); render(); },
     'save-bulk': () => {
       const n = cols().length, rows = K.db[K.cur], edits = [];
       for (const div of dom.ls.querySelectorAll('[data-idx]')) {
         if (div.textContent === div._text) continue;
         const i = idxOfRow(K.cur, div._row), row = Object.assign(new Array(n).fill(''), div.textContent.split('|').map(s => s.trim()).slice(0, n));
-        if (i < 0) return msg('data berubah, buka ulang edit');
-        if (!row[0]) return msg('id wajib diisi');
+        if (i < 0) return msg('data berubah');
+        if (!row[0]) return msg('id wajib');
         edits.push({ i, row });
       }
       const next = rows.slice(); edits.forEach(e => next[e.i] = e.row);
-      if (new Set(next.map(r => S2(r[0]))).size !== next.length) return msg('id sudah ada');
+      if (new Set(next.map(r => S2(r[0]))).size !== next.length) return msg('id duplikat');
       const ids = new Set(next.map(r => S2(r[0])));
       edits.forEach(e => { if (!ids.has(S2(rows[e.i][0]))) save(rows[e.i], K.cur, 0); });
       edits.forEach(e => save(e.row, K.cur, 1));
-      K.db[K.cur] = next; if (K.cur === 'skema') applySchemaTable(); persist(); syn(); go('list');
+      K.db[K.cur] = next; if (K.cur === 'skema') applySchemaTable(); if (K.cur === 'printer') syncPrinterRows(); persist(); syn(); go('list');
     },
     grid: () => { K.grid = !K.grid; render(); }, dir: () => { K.dir = -K.dir; K.page = 1; render(); }, more: () => { K.page++; render(); },
-    logout: () => { K.u = L.u = ''; K.parent = K.prev = null; clearAcCache(); persist(); go('dash'); },
+    logout: () => { K.u = L.u = ''; K.parent = K.prev = null; clearAcDom(true); persist(); go('dash'); },
     cam: () => dom.fCam.click(), pic: () => dom.fImg.click(), 'doc-upload': () => dom.fDoc.click(),
     gimg: () => { const q = qForm('namaproduk')?.value || qForm('nama')?.value || dom.q.value || ''; if (q) triggerLink('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q)); },
     navigasi: () => { const loc = (qForm(GEO_RE)?.value || '').trim(); if (loc) { /Android|iPhone|iPad/i.test(navigator.userAgent) ? (location.href = `geo:${loc}?q=${encodeURIComponent(loc)}`) : triggerLink(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(loc)}`); } },
@@ -673,13 +1100,13 @@
       if (a === 'edit') { setView(K.v === 'edit' ? 'list' : 'edit', null); render(); }
       else if (a === 'tsv') dl([cols().join('\t'), ...(K.db[K.cur] || []).map(r => r.join('\t'))].join('\n'), `${K.cur}_${today()}.tsv`, 'text/tab-separated-values;charset=utf-8');
       else if (a === 'imp') dom.fImp.click();
-      else if (a === 'clear') { const idxs = queryRows(); if (!idxs.length) return msg('data kosong'); const token = 'clear:' + K.cur + idxs.join(); if (K.conf !== token) { K.conf = token; return msg(`clear ${idxs.length} ${K.cur}?`); } const delSet = new Set(idxs.map(i => K.db[K.cur][i]).filter(Boolean)); delSet.forEach(r => { const id = isTrx() ? trxIdOf(K.cur, r) : ''; if (isTrx() && id) dropTrxDeps(K.cur, id); }); dropRows(K.cur, r => delSet.has(r)); if (K.cur === 'skema') { delSet.forEach(r => dropDynamicSheet(S2(r[0]))); applySchemaTable(); } const [pType] = parentRel(K.cur); if (pType && K.parent?.id) syncTrx(pType, false, K.parent.id); K.conf = null; persist(); syn(); render(); }
+      else if (a === 'clear') { const idxs = queryRows(); if (!idxs.length) return msg('kosong'); const token = 'clear:' + K.cur + idxs.join(); if (K.conf !== token) { K.conf = token; return msg(`hapus ${idxs.length}?`); } const delSet = new Set(idxs.map(i => K.db[K.cur][i]).filter(Boolean)); delSet.forEach(r => { const id = isTrx() ? trxIdOf(K.cur, r) : ''; if (isTrx() && id) dropTrxDeps(K.cur, id); }); dropRows(K.cur, r => delSet.has(r)); if (K.cur === 'skema') { delSet.forEach(r => dropDynamicSheet(S2(r[0]))); applySchemaTable(); } if (K.cur === 'printer') syncPrinterRows(); const [pType] = parentRel(K.cur); if (pType && K.parent?.id) syncTrx(pType, false, K.parent.id); K.conf = null; persist(); syn(); render(); }
     }
   };
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
-    if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db', 'sync-gas'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
+    if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db', 'sync-gas', 'printer-del'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
     const r = e.target.closest('#list>[data-idx]');
     if (r && K.v === 'list' && K.idx === null) {
       const idx = idxOfRow(K.cur, r._row); if (idx < 0) return render();
@@ -719,7 +1146,7 @@
       const lines = text.split(/\r?\n/).filter(Boolean); if (!lines.length) return;
       const sep = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ','), c = cols(), start = lines[0].split(sep).map(S2).every(h => c.includes(h)) ? 1 : 0;
       for (let i = start; i < lines.length; i++) { const row = Object.assign(new Array(c.length).fill(''), lines[i].split(sep).map(s => s.trim()).slice(0, c.length)); if (!row[0]) row[0] = genId(); K.db[K.cur].push(row); save(row, K.cur, 2); }
-      K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); persist(); syn(); render();
+      K.db[K.cur] = dedupeRows(K.db[K.cur]); if (K.cur === 'skema') applySchemaTable(); if (K.cur === 'printer') syncPrinterRows(); persist(); syn(); render();
     });
     t.value = '';
   });
@@ -736,7 +1163,7 @@
   (() => {
     if (L.theme) applyTheme(L.theme);
     try { const d = JSON.parse(L.getItem('apex') || 'null'); if (d && typeof d === 'object') { ['shs', 'cols', 'vis', 'fvis', 'dl', 'tp'].forEach(k => { if (d[k]) K[k] = d[k]; }); if (d.parent) K.parent = d.parent; if (d.cur && K.shs.includes(d.cur)) K.cur = d.cur; if (d.u) K.u = L.u = d.u; if (d.df) Object.assign(K.df, d.df); K.grid = Boolean(d.grid); } } catch {}
-    initDB(async () => { const matrix = await idbRead('kv', 'apex_matrix'); if (matrix && typeof matrix === 'object') Object.assign(K.db, matrix); else L.vs = '[]'; applySchemaTable(); render(); if (!db) msg('penyimpanan lokal tidak tersedia'); syn(); });
+    initDB(async () => { const matrix = await idbRead('kv', 'apex_matrix'); if (matrix && typeof matrix === 'object') Object.assign(K.db, matrix); else L.vs = '[]'; applySchemaTable(); syncPrinterRows(); render(); if (!db) msg('db lokal gagal'); syn(); });
   })();
   </script>
 </body>
