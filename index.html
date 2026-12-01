@@ -614,8 +614,8 @@
     const head = [
       [toko, `INVOICE / KWITANSI ${jenis.toUpperCase()}`],
       [store.sub || '-', `No. Faktur : ${id || trxIdOf(t, row) || '-'}`],
-      [`Telp: ${store.phone || '-'} | ${store.bank || '-'}`, `Tanggal    : ${val('date') || today()}`],
-      ['', `Status     : ${status}`]
+      [`Telp: ${store.phone || '-'}`, `Tanggal    : ${val('date') || today()}`],
+      [`Bank: ${store.bank || '-'}`, `Status     : ${status}`]
     ].map(pair);
     const customer = [
       [`Kepada : ${(kr && cV(kr, 'kontak', 'nama')) || kId || 'Umum'}`, `Kasir/Admin: ${val('user') || K.u || 'admin'}`],
