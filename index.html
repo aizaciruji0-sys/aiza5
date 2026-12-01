@@ -5,11 +5,11 @@
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22APEX%22%2C%22short_name%22%3A%22APEX%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520fill%3D'%2523000'%2F%253E%253Cpath%2520d%3D'M256%2520108L140%2520404h38l28-74h100l28%252074h38L256%2520108zm-38%2520190l38-102%252038%2520102h-76z'%2520fill%3D'%2523fff'%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
   <style>
     :root{color-scheme:light dark;--g:4px;--h:48px}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-    *{box-sizing:border-box;margin:0;padding:0;border:none;border-radius:0;transition:none!important;animation:none!important;box-shadow:none!important}[hidden]{display:none!important}
+    *{box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;transition:none!important;animation:none!important;box-shadow:none!important}[hidden]{display:none!important}
     body{display:flex;flex-direction:column;gap:var(--g);padding:var(--g) var(--g) 60px;font:14px/1.3 sans-serif;overflow-wrap:anywhere;overflow-x:hidden}
     img,video{max-width:100%;height:auto}header,footer,main,#tools,#box-form,#box-nota{display:flex;flex-wrap:wrap;gap:var(--g);width:100%}
     header,footer{background:Canvas;color:CanvasText;z-index:10}header{position:sticky;top:0;flex-wrap:nowrap;padding-top:env(safe-area-inset-top,0px)}footer{position:fixed;inset:auto 0 0;padding:var(--g) var(--g) calc(var(--g) + env(safe-area-inset-bottom,0px))}
-    button,input,select,textarea{flex:1 1 130px;min-width:0;height:var(--h);padding:0 10px;border:1px solid;background:none;color:inherit;font:inherit}
+    button,[type="button"],[type="submit"],[type="reset"],input,select,textarea{flex:1 1 130px;min-width:0;height:var(--h);padding:0 10px;border:1px solid;background:none;color:inherit;font:inherit}
     button{padding:0 4px;line-height:1.1;display:inline-flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden}footer>button,footer>select{flex:1 1 0}
     textarea{display:block;padding:12px 10px;resize:vertical}textarea[data-col="hide"],textarea[data-col="konten"]{flex:1 1 100%;width:100%;min-height:calc(100dvh - 180px)}
     header>input{flex:1;min-width:60px}header>button{flex:none;min-width:var(--h);padding:0 8px}#msg{padding:6px 4px;font-weight:bold}
@@ -20,7 +20,7 @@
     body[data-grid="1"] #list>div{flex-direction:column;align-items:flex-start;padding:4px}body[data-grid="1"] #list img{display:block;width:100%;height:85px;object-fit:cover;margin-bottom:4px}
     .pw{display:flex;flex:1 1 180px;position:relative}.pw>input{flex:1;width:100%;padding-right:var(--h)}.pw>button{position:absolute;right:0;top:0;width:var(--h);border:0}
     #tape{width:100%;min-height:calc(100dvh - 70px);white-space:pre;overflow-x:auto;font:13px/1.35 monospace;padding:8px}
-    @media print{@page{size:58mm auto;margin:0}html,body{width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}header,footer,#tools,#msg{display:none!important}#box-nota{display:block!important;width:58mm!important}#tape{width:58mm!important;max-width:58mm!important;min-height:auto;padding:1mm;white-space:pre;overflow:hidden;font:var(--pf,11px)/1.25 monospace}}
+    @media print{@page{size:58mm auto;margin:0}html,body{width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}header,footer,#tools,#msg{display:none!important}#box-nota{display:block!important;width:58mm!important}#tape{width:58mm!important;max-width:58mm!important;min-height:auto;padding:1mm;white-space:pre;overflow:hidden;font:10px/1.25 monospace}}
     @media print{body[data-inv="1"] @page{size:A5 landscape;margin:6mm}body[data-inv="1"],body[data-inv="1"] html{width:100%!important;max-width:100%!important}body[data-inv="1"] #box-nota,body[data-inv="1"] #tape{width:100%!important;max-width:100%!important;padding:4mm;font:11px/1.3 monospace}}
   </style>
   <script>try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}</script>
@@ -41,9 +41,9 @@
     d1Url: 'https://aiza5.aizaciruji0.workers.dev', gasUrl: 'https://script.google.com/macros/s/AKfycbzaLGQzwe3hoGekhRpMXgg3KOFA2YCdW5jvu5AY4LEoJGWgoXx-_jtz_GgMybDWxKKq/exec',
     store: { name: 'TB. AIZA CIRUJI', sub: 'Jl. Raya Saketi-Bayah', phone: '08787 117 6447', bank: 'BRI 0166 0113 7004 507', footer: 'Terima kasih' },
     shs: ['penjualan', 'produk_jual', 'produk', 'pembelian', 'produk_beli', 'kas', 'kontak', 'cicil', 'ecer', 'users', 'roles', 'cms', 'absen', 'printer', 'toko', 'skema'],
-    cols: { penjualan: ['idpenjualan', 'user', 'date', 'bayar', 'catatan', 'diskon', 'idkontak', 'koordinat', 'foto', 'status'], produk_jual: ['idprodukjual', 'idpenjualan', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], produk: ['idproduk', 'subkategori', 'kategori', 'namaproduk', 'hargabeli', 'hargajual', 'stok', 'foto'], pembelian: ['idpembelian', 'user', 'date', 'bayar', 'catatan', 'idkontak', 'koordinat', 'foto', 'status'], produk_beli: ['idprodukbeli', 'idpembelian', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty'], kas: ['idkas', 'user', 'date', 'kategori', 'masuk', 'keluar', 'uraian', 'foto'], kontak: ['idkontak', 'user', 'kategori', 'nama', 'alamat', 'hp', 'koordinat', 'foto'], cicil: ['idcicil', 'idpenjualan', 'user', 'date', 'jumlah', 'catatan', 'idkontak'], ecer: ['idecer', 'date', 'user', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], users: ['user', 'password', 'role'], roles: ['role', 'hide', 'validasi', 'jammasuk', 'jampulang', 'alamat', 'koordinat'], cms: ['idcms', 'date', 'user', 'judul', 'kategori', 'foto', 'file', 'status', 'konten'], absen: ['idabsen', 'user', 'date', 'tipe', 'jam', 'koordinat', 'foto', 'catatan'], printer: ['idprinter', 'nama', 'role', 'platform', 'aktif'], toko: ['id', 'name', 'sub', 'phone', 'bank', 'footer'], skema: ['sheet', 'cols', 'vis', 'form', 'datalist', 'type'] },
-    vis: { penjualan: ['date', 'idkontak', 'status', 'user'], produk_jual: ['namaproduk', 'qty', 'hargajual'], produk: ['namaproduk', 'stok', 'hargajual'], pembelian: ['date', 'idkontak', 'status', 'user'], produk_beli: ['namaproduk', 'qty', 'hargabeli'], kas: ['date', 'kategori', 'uraian', 'masuk', 'keluar'], kontak: ['nama', 'hp', 'kategori'], cicil: ['date', 'idpenjualan', 'jumlah'], ecer: ['date', 'namaproduk', 'qty'], users: ['user', 'role'], roles: ['role', 'jammasuk', 'jampulang', 'alamat', 'hide'], cms: ['judul', 'kategori', 'status'], absen: ['date', 'user', 'tipe', 'jam'], printer: ['nama', 'role', 'platform', 'aktif'], toko: ['id', 'name', 'phone'], skema: ['sheet', 'cols', 'vis', 'datalist', 'type'] },
-    dl: { penjualan: ['idkontak', 'bayar'], pembelian: ['idkontak', 'bayar'], produk_jual: ['idproduk', 'namaproduk'], produk_beli: ['idproduk', 'namaproduk'], ecer: ['idproduk', 'namaproduk'], cicil: ['idpenjualan', 'idkontak'], kas: ['kategori'], produk: ['kategori', 'subkategori'], kontak: ['kategori'], absen: ['tipe'], printer: ['role', 'platform', 'aktif'] },
+    cols: { penjualan: ['idpenjualan', 'user', 'date', 'bayar', 'catatan', 'diskon', 'idkontak', 'koordinat', 'foto', 'status'], produk_jual: ['idprodukjual', 'idpenjualan', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], produk: ['idproduk', 'subkategori', 'kategori', 'namaproduk', 'hargabeli', 'hargajual', 'stok', 'foto'], pembelian: ['idpembelian', 'user', 'date', 'bayar', 'catatan', 'idkontak', 'koordinat', 'foto', 'status'], produk_beli: ['idprodukbeli', 'idpembelian', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty'], kas: ['idkas', 'user', 'date', 'kategori', 'masuk', 'keluar', 'uraian', 'foto'], kontak: ['idkontak', 'user', 'kategori', 'nama', 'alamat', 'hp', 'koordinat', 'foto'], cicil: ['idcicil', 'idpenjualan', 'user', 'date', 'jumlah', 'catatan', 'idkontak'], ecer: ['idecer', 'date', 'user', 'idproduk', 'namaproduk', 'hargabeli', 'hargajual', 'qty', 'diskon', 'catatan'], users: ['user', 'password', 'role'], roles: ['role', 'hide', 'validasi', 'jammasuk', 'jampulang', 'alamat', 'koordinat'], cms: ['idcms', 'date', 'user', 'judul', 'kategori', 'foto', 'file', 'status', 'konten'], absen: ['idabsen', 'user', 'date', 'tipe', 'jam', 'koordinat', 'foto', 'catatan'], printer: ['idprinter', 'nama', 'role', 'aktif'], toko: ['id', 'name', 'sub', 'phone', 'bank', 'footer'], skema: ['sheet', 'cols', 'vis', 'form', 'datalist', 'type'] },
+    vis: { penjualan: ['date', 'idkontak', 'status', 'user'], produk_jual: ['namaproduk', 'qty', 'hargajual'], produk: ['namaproduk', 'stok', 'hargajual'], pembelian: ['date', 'idkontak', 'status', 'user'], produk_beli: ['namaproduk', 'qty', 'hargabeli'], kas: ['date', 'kategori', 'uraian', 'masuk', 'keluar'], kontak: ['nama', 'hp', 'kategori'], cicil: ['date', 'idpenjualan', 'jumlah'], ecer: ['date', 'namaproduk', 'qty'], users: ['user', 'role'], roles: ['role', 'jammasuk', 'jampulang', 'alamat', 'hide'], cms: ['judul', 'kategori', 'status'], absen: ['date', 'user', 'tipe', 'jam'], printer: ['nama', 'role', 'aktif'], toko: ['id', 'name', 'phone'], skema: ['sheet', 'cols', 'vis', 'datalist', 'type'] },
+    dl: { penjualan: ['idkontak', 'bayar'], pembelian: ['idkontak', 'bayar'], produk_jual: ['idproduk', 'namaproduk'], produk_beli: ['idproduk', 'namaproduk'], ecer: ['idproduk', 'namaproduk'], cicil: ['idpenjualan', 'idkontak'], kas: ['kategori'], produk: ['kategori', 'subkategori'], kontak: ['kategori'], absen: ['tipe'], printer: ['role', 'aktif'] },
     tp: { penjualan: { date: 'date', bayar: 'number', diskon: 'number', catatan: 'textarea' }, produk_jual: { hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, produk: { hargabeli: 'number', hargajual: 'number', stok: 'number' }, pembelian: { date: 'date', bayar: 'number', catatan: 'textarea' }, produk_beli: { hargabeli: 'number', hargajual: 'number', qty: 'number' }, kas: { date: 'date', masuk: 'number', keluar: 'number', uraian: 'textarea' }, kontak: { alamat: 'textarea', hp: 'tel' }, cicil: { date: 'date', jumlah: 'number', catatan: 'textarea' }, ecer: { date: 'date', hargabeli: 'number', hargajual: 'number', qty: 'number', diskon: 'number', catatan: 'textarea' }, users: { password: 'password' }, roles: { hide: 'textarea', validasi: 'textarea', jammasuk: 'time', jampulang: 'time', alamat: 'textarea' }, cms: { date: 'date', konten: 'textarea' }, absen: { date: 'date', jam: 'time', catatan: 'textarea' } }
   };
   const tpStr = o => Object.entries(o || {}).map(([k, v]) => `${k}:${v}`).join(','), parseTp = v => Object.fromEntries(String(v || '').split(',').map(x => x.split(':').map(y => y.trim().toLowerCase())).filter(([k, t]) => k && t));
@@ -53,26 +53,40 @@
   const K = { u: L.u || '', cur: 'penjualan', v: 'dash', idx: null, page: 1, sort: 0, dir: 1, grid: false, conf: null, prefill: null, parent: null, row: null, receiptRaw: '', isInv: false, slice: '', df: { u: '', from: '', to: '', kat: '' }, shs: [...HARD.shs], cols: structuredClone(HARD.cols), vis: structuredClone(HARD.vis), fvis: {}, dl: structuredClone(HARD.dl), tp: structuredClone(HARD.tp), db: Object.fromEntries(HARD.shs.map(s => [s, s === 'skema' ? HARD.shs.map(x => [x, HARD.cols[x].join(','), HARD.vis[x].join(','), HARD.cols[x].join(','), (HARD.dl[x] || []).join(','), tpStr(HARD.tp[x])]) : []])), prev: null };
 
   const S2 = s => String(s ?? '').trim().toLowerCase(), Z = v => parseFloat(String(v ?? '').replace(/[^\d.-]/g, '')) || 0, N = v => Math.max(0, Z(v));
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const isSafeUrl = u => /^(https?:\/\/|data:(image|application|text)\/[a-zA-Z0-9.\-_+]+;base64,)/i.test(String(u || '').trim());
   const cols = (s = K.cur) => K.cols[s] || [], cI = (s, k) => cols(s).indexOf(k), cV = (r, s, k) => { const i = cI(s, k); return r && i > -1 && r[i] !== undefined ? String(r[i]) : ''; };
   const vis = (s = K.cur) => (K.vis[s] || cols(s)).filter(c => cols(s).includes(c)), fvis = (s = K.cur) => (K.fvis?.[s]?.length ? K.fvis[s] : cols(s)).filter(c => cols(s).includes(c));
   const REL = { penjualan: ['produk_jual', 'idpenjualan'], pembelian: ['produk_beli', 'idpembelian'], produk_jual: ['penjualan', 'idpenjualan'], produk_beli: ['pembelian', 'idpembelian'], cicil: ['penjualan', 'idpenjualan'] };
   const isTrx = (s = K.cur) => s === 'penjualan' || s === 'pembelian', parentRel = (s = K.cur) => !isTrx(s) && REL[s] ? REL[s] : [null, null], childOf = s => isTrx(s) ? REL[s][0] : null, fkCol = s => REL[s]?.[1] || null;
   const trxIdOf = (t, r) => cV(r, t, `id${t}`) || r?.[0] || '', isOpenStatus = st => ['draft', 'revisi'].includes(S2(st)), hasRowIdx = () => typeof K.idx === 'number' && K.idx >= 0;
-  const STOCK_SHEETS = ['produk_jual', 'produk_beli', 'ecer'], NO_ADD = ['penjualan', 'pembelian', 'produk_jual', 'produk_beli', 'cicil', 'ecer'], EXEMPT = ['back', 'menu', 'q', 'dir', 'grid', 'closemsg', 'more', 'reset-db', 'add', 'df-today', 'df-clear', 'login', 'reg', 'bypass', 'v-dash', 'v-kas', 'v-shop', 'logout', 'scan', 'stop-scan', 'theme', 'refresh', 'ble', 'ble-add', 'browser-add', 'printer-del', 'printer-test', 'printer-pick', 'print-browser', 'show-inv'];
+  const STOCK_SHEETS = ['produk_jual', 'produk_beli', 'ecer'], NO_ADD = ['penjualan', 'pembelian', 'produk_jual', 'produk_beli', 'cicil', 'ecer'], EXEMPT = ['back', 'menu', 'q', 'dir', 'grid', 'closemsg', 'more', 'reset-db', 'add', 'df-today', 'df-clear', 'login', 'reg', 'bypass', 'v-dash', 'v-kas', 'v-shop', 'logout', 'scan', 'stop-scan', 'theme', 'refresh', 'ble', 'ble-add', 'printer-test', 'print-browser', 'show-inv'];
   const GEO_RE = /koordinat/i, DATE_RE = /date|tanggal/i, FOTO_RE = /foto|file/i;
   const genId = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => (b % 36).toString(36)).join(''); };
   const fmtNum = n => Z(n).toLocaleString('id-ID'), nowLoc = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(), today = () => nowLoc().slice(0, 10), nowTime = () => nowLoc().slice(11, 16), msg = t => { dom.msg.hidden = !t; dom.msg.textContent = t || ''; };
   const getTheme = () => L.theme || (W.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const applyTheme = t => { document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#000' : '#fff'); };
   const qForm = sel => { const all = [...dom.fb.querySelectorAll('[data-col]')]; return sel instanceof RegExp ? all.find(i => sel.test(i.dataset.col)) : sel ? all.find(i => i.dataset.col === sel) : all; };
-  const triggerLink = (u, name = '', rev = false) => { if (!name) return W.open(u, '_blank', 'noopener,noreferrer'); const a = Object.assign(document.createElement('a'), { href: u, download: name }); document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); if (rev) URL.revokeObjectURL(u); }, 400); };
-  const dl = (txt, name, mime = 'text/plain;charset=utf-8') => triggerLink(URL.createObjectURL(new Blob([txt], { type: mime })), name, true);
+  const triggerLink = (u, name = '', rev = false) => { if (!isSafeUrl(u)) return; if (!name) return W.open(u, '_blank', 'noopener,noreferrer'); const a = Object.assign(document.createElement('a'), { href: u, download: name, rel: 'noopener noreferrer' }); document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); if (rev) URL.revokeObjectURL(u); }, 400); };
+  const dl = (txt, name, mime = 'text/plain;charset=utf-8') => { const u = URL.createObjectURL(new Blob([txt], { type: mime })); const a = Object.assign(document.createElement('a'), { href: u, download: name, rel: 'noopener noreferrer' }); document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 400); };
   const fillGps = (inp, hi = false, fallback = '') => { if (inp && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!hi || !inp.value) inp.value = `${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; }, () => fallback ? (inp.value = fallback) : msg('gagal gps'), { enableHighAccuracy: !hi, timeout: hi ? 4000 : 5000 }); };
   const fitButtons = () => document.querySelectorAll('button').forEach(b => { if (b.hidden || !b.clientWidth) return; b.style.fontSize = b.style.whiteSpace = ''; const r = Math.min(1, (b.clientWidth - 8) / Math.max(1, b.scrollWidth - 8)); if (r < 1) b.style.fontSize = Math.max(9, Math.floor(14 * r)) + 'px'; if (b.scrollWidth > b.clientWidth) { b.style.whiteSpace = 'normal'; b.style.overflowWrap = 'anywhere'; if (b.scrollHeight > b.clientHeight) b.style.fontSize = '9px'; } });
+  const el = (tag, attrs = {}, children = []) => {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (v === undefined || v === null || v === false) return;
+      if (k === 'text') node.textContent = String(v);
+      else if (k === 'dataset' && v && typeof v === 'object') Object.entries(v).forEach(([dk, dv]) => { node.dataset[dk] = String(dv); });
+      else if (k in node && k !== 'type') node[k] = v;
+      else node.setAttribute(k, String(v));
+    });
+    (Array.isArray(children) ? children : [children]).forEach(ch => { if (ch !== undefined && ch !== null && ch !== false) node.append(ch instanceof Node ? ch : document.createTextNode(String(ch))); });
+    return node;
+  };
+  const setSelectOpts = (sel, opts) => {
+    sel.replaceChildren(...opts.map(([val, lbl, dis, selOpt]) => el('option', { value: val, text: lbl, disabled: Boolean(dis), selected: Boolean(selOpt) })));
+  };
 
-  const clearAcDom = (dropCache = false) => { if (dropCache) _ac.clear(); if (_dl) _dl.textContent = ''; _k = ''; _full = 0; dom.fb?.querySelectorAll('input[list="_ac"]').forEach(i => i.removeAttribute('list')); };
+  const clearAcDom = (dropCache = false) => { if (dropCache) _ac.clear(); if (_dl) _dl.replaceChildren(); _k = ''; _full = 0; dom.fb?.querySelectorAll('input[list="_ac"]').forEach(i => i.removeAttribute('list')); };
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('apex_sync') : { postMessage() {}, onmessage: null };
   const idxOfRow = (sh, row) => row ? (K.db[sh] || []).findIndex(r => S2(r[0]) === S2(row[0])) : -1;
   const isDirty = () => qForm().some(i => i.value !== i.defaultValue);
@@ -104,7 +118,7 @@
   }
 
   const callUrl = async (url, p, isJson = true) => {
-    if (!url) return null;
+    if (!url || !/^https?:\/\//i.test(url)) return null;
     try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': isJson ? 'application/json' : 'text/plain;charset=utf-8' }, body: JSON.stringify(p), redirect: 'follow', signal: AbortSignal.timeout?.(25000) }); const j = await r.json(); if (j?.ok) return j; } catch {}
     return null;
   };
@@ -235,7 +249,7 @@
     const list = hidden.split(',').map(S2), sh = S2(s);
     return !(list.includes('all') || list.includes('*') || list.includes(key) || (s && list.includes(`${sh}.${key}`)) || (s && list.includes(sh)));
   };
-  const addFooter = (a, txt, sheet = K.cur, extra = '') => { if (hasAccess(a, sheet)) dom.ft.insertAdjacentHTML('beforeend', `<button data-a="${esc(a)}" ${extra}>${esc(txt)}</button>`); };
+  const addFooter = (a, txt, sheet = K.cur, extra = {}) => { if (hasAccess(a, sheet)) dom.ft.appendChild(el('button', { dataset: { a }, text: txt, ...extra })); };
   const matchFilter = (u, d, meta, skipDate = false, qWords = [], skipUser = false) => {
     const effU = skipUser ? '' : (isAdmin() ? K.df.u : (K.u || ''));
     return (!effU || S2(u).includes(S2(effU))) && (skipDate || !K.df.from || String(d || '') >= K.df.from) && (skipDate || !K.df.to || String(d || '') <= K.df.to) && (!K.df.kat || S2(meta).includes(S2(K.df.kat))) && (!qWords.length || qWords.every(w => `${u} ${d} ${meta}`.toLowerCase().includes(w)));
@@ -453,58 +467,19 @@
 
   let bleSnap = { status: '', aktifId: '', isPrinting: false, printers: [] };
   const rolePrinterRows = () => { const rl = getRole(); return (K.db.printer || []).filter(r => !cV(r, 'printer', 'role') || S2(cV(r, 'printer', 'role')) === rl); };
-  const printerRowsForRole = () => rolePrinterRows().filter(r => !cV(r, 'printer', 'platform') || S2(cV(r, 'printer', 'platform')) === 'bluetooth').map(r => ({ id: cV(r, 'printer', 'idprinter') || r[0] || '', name: cV(r, 'printer', 'nama') || '', aktif: S2(cV(r, 'printer', 'aktif')) === 'ya' }));
-  const activePrinterRow = () => { const rows = rolePrinterRows(); return rows.find(r => S2(cV(r, 'printer', 'aktif')) === 'ya') || rows[0] || null; };
+  const printerRowsForRole = () => rolePrinterRows().map(r => ({ id: cV(r, 'printer', 'idprinter') || r[0] || '', name: cV(r, 'printer', 'nama') || '', aktif: S2(cV(r, 'printer', 'aktif')) === 'ya' }));
   const setActivePrinterForRole = (rl, keepId) => { const ai = cI('printer', 'aktif'); if (ai > -1) (K.db.printer || []).forEach(r => { if (S2(cV(r, 'printer', 'role')) === rl && S2(r[0]) !== S2(keepId) && S2(r[ai]) === 'ya') { r[ai] = ''; save(r, 'printer', 1); } }); };
-  const savePrinterRow = (id, name, aktif = true, platform = 'bluetooth') => {
+  const savePrinterRow = (id, name, aktif = true) => {
     if (!id) return;
     if (!K.shs.includes('printer')) K.shs.push('printer');
     const rl = getRole(), rows = K.db.printer = K.db.printer || [];
     if (aktif) setActivePrinterForRole(rl, id);
     const exI = rows.findIndex(r => S2(r[0]) === S2(id)), old = exI >= 0 ? rows[exI] : [];
-    const row = cols('printer').map((col, ci) => col === 'idprinter' ? id : col === 'nama' ? (name || old[ci] || id) : col === 'role' ? (old[ci] || rl) : col === 'platform' ? (old[ci] || platform) : col === 'aktif' ? (aktif ? 'ya' : '') : (old[ci] || ''));
+    const row = cols('printer').map((col, ci) => col === 'idprinter' ? id : col === 'nama' ? (name || old[ci] || id) : col === 'role' ? (old[ci] || rl) : col === 'aktif' ? (aktif ? 'ya' : '') : (old[ci] || ''));
     if (exI >= 0) { rows[exI] = row; save(row, 'printer', 1); } else { rows.push(row); save(row, 'printer', 2); }
     persist();
   };
-  const syncPrinterRows = () => PrinterBLE.init(st => { bleSnap = st; if (K.v === 'printer') { render(); if (st.status) msg(st.status); } }, printerRowsForRole()).catch(() => {});
-  const usbPrinters = new Map();
-  const cetakUSB58 = async (dev, txt) => {
-    await dev.open();
-    if (!dev.configuration) await dev.selectConfiguration(1);
-    const iface = dev.configuration.interfaces.find(i => i.alternates.some(a => a.interfaceClass === 7)) || dev.configuration.interfaces[0];
-    if (!iface) throw new Error('Antarmuka printer USB tidak ditemukan.');
-    await dev.claimInterface(iface.interfaceNumber);
-    const alt = iface.alternates.find(a => a.interfaceClass === 7) || iface.alternates[0];
-    const ep = alt.endpoints.find(e => e.direction === 'out');
-    if (!ep) throw new Error('Endpoint cetak USB tidak ditemukan.');
-    const raw = new TextEncoder().encode(String(txt || ''));
-    await dev.transferOut(ep.endpointNumber, new Uint8Array([0x1b, 0x40, ...raw, 0x0a, 0x0a, 0x0a]));
-  };
-  const printBrowser58 = async (txt = '') => {
-    const bodyTxt = txt || K.receiptRaw || dom.tape.textContent || '', ap = activePrinterRow();
-    if (!K.isInv && ap && S2(cV(ap, 'printer', 'platform')) === 'browser') {
-      const id = cV(ap, 'printer', 'idprinter') || ap[0] || '';
-      let dev = usbPrinters.get(id);
-      if (!dev && navigator.usb?.getDevices) {
-        try { const devs = await navigator.usb.getDevices(); dev = devs.find(d => (d.serialNumber || `${d.vendorId}:${d.productId}`) === id); if (dev) usbPrinters.set(id, dev); } catch {}
-      }
-      if (dev) {
-        try { await cetakUSB58(dev, bodyTxt); msg('tercetak langsung'); return; }
-        catch (e) { msg(e?.message || 'gagal cetak USB, membuka dialog...'); }
-      }
-    }
-    const prevTxt = dom.tape.textContent;
-    if (txt) dom.tape.textContent = txt;
-    if (!K.isInv) {
-      const lines = bodyTxt.split(/\r?\n/), maxCh = Math.max(32, ...lines.map(l => l.length));
-      const ctx = document.createElement('canvas').getContext('2d');
-      ctx.font = '10px monospace';
-      const pxAt10 = Math.max(1, ctx.measureText('M'.repeat(maxCh)).width), fitPx = Math.max(6.5, Math.min(11, +(10 * 204 / pxAt10).toFixed(2)));
-      dom.tape.style.setProperty('--pf', `${fitPx}px`);
-    }
-    W.print();
-    if (txt) dom.tape.textContent = prevTxt;
-  };
+  const syncPrinterRows = () => PrinterBLE.init(st => { bleSnap = st; if (K.cur === 'printer' && K.v === 'list') { render(); if (st.status) msg(st.status); } }, printerRowsForRole()).catch(() => {});
 
   const prodIdOf = p => S2(cV(p, 'produk', 'idproduk') || p?.[0]);
   const findMasterProd = (r, sh) => r ? (K.db.produk || []).find(p => (S2(cV(r, sh, 'idproduk')) && prodIdOf(p) === S2(cV(r, sh, 'idproduk'))) || (S2(cV(r, sh, 'namaproduk')) && S2(cV(p, 'produk', 'namaproduk')) === S2(cV(r, sh, 'namaproduk')))) || null : null;
@@ -670,26 +645,26 @@
   const isDlEnabled = (sh, col) => { const list = K.dl?.[sh] || []; return list.includes('*') || list.includes(S2(col)); };
   const colTypeOf = (sh, col) => { const t = K.tp?.[sh]?.[S2(col)]; if (t) return t; if (DATE_RE.test(col)) return 'date'; if (/catatan|alamat|uraian|konten|akses|hide|validasi/i.test(col)) return 'textarea'; return 'text'; };
   const isAcTarget = inp => Boolean(inp?.tagName === 'INPUT' && !dom.fb.hidden && dom.fb.contains(inp));
-  const _syncAc = inp => { const pair = _ac.get(_k), len = inp.value.trim().length, mode = len === 0 ? 1 : len >= 3 ? 2 : 0; if (!pair || _full === mode) return; if (mode === 0) (_dl.textContent = '', _full = 0); else if (mode === 1) (_dl.innerHTML = pair[0], _full = 1); else if (_full === 1 && pair[1]) (_dl.insertAdjacentHTML('beforeend', pair[1]), _full = 2); else (_dl.innerHTML = pair[0] + pair[1], _full = 2); };
+  const buildOptNodes = list => list.map(v => el('option', { value: v }));
+  const _syncAc = inp => { const pair = _ac.get(_k), len = inp.value.trim().length, mode = len === 0 ? 1 : len >= 3 ? 2 : 0; if (!pair || _full === mode) return; if (mode === 0) (_dl.replaceChildren(), _full = 0); else if (mode === 1) (_dl.replaceChildren(...pair[0]), _full = 1); else if (_full === 1 && pair[1].length) (_dl.append(...pair[1]), _full = 2); else (_dl.replaceChildren(...pair[0], ...pair[1]), _full = 2); };
 
   addEventListener('focusin', ({ target: inp }) => {
     if (!isAcTarget(inp)) return;
     const col = inp.dataset.col || '', sh = inp.dataset.sh || K?.cur || '', isNum = inp.type === 'number', key = `${isNum ? 'n:' : ''}c:${sh}:${col}`;
     if (!K?.db || !K?.u || !col || inp.readOnly || inp.disabled || !/^(|text|search|tel|url|email|number)$/.test(inp.type) || FOTO_RE.test(col) || !isDlEnabled(sh, col)) return inp.removeAttribute('list');
-    _dl ||= document.body.appendChild(Object.assign(document.createElement('datalist'), { id: '_ac' }));
+    _dl ||= document.body.appendChild(el('datalist', { id: '_ac' }));
     if (inp.getAttribute('list') !== '_ac') inp.setAttribute('list', '_ac');
     if (!_ac.has(key)) {
       const freq = new Map(), dbKeys = Object.keys(K.db);
       const push = (rows, idx, fmt) => { if (rows?.length && idx >= 0) for (const row of rows) { const s = String(row?.[idx] ?? '').trim(); if (s && (!isNum || Number.isFinite(+s))) { const v = fmt ? fmt(row, s) : s, low = S2(v), h = freq.get(low); h ? h[1]++ : freq.set(low, [v, 1]); } } };
       if (sh === 'absen' && S2(col) === 'tipe') ['masuk', 'pulang', 'izin', 'sakit'].forEach(v => freq.set(v, [v, 99]));
-      if (sh === 'printer' && S2(col) === 'platform') ['bluetooth', 'browser'].forEach(v => freq.set(v, [v, 99]));
       if (sh === 'printer' && S2(col) === 'aktif') ['ya'].forEach(v => freq.set(v, [v, 99]));
       const idx0 = cI(sh, col), tSh = (sh !== 'produk' && ['idproduk', 'namaproduk'].includes(S2(col))) ? 'produk' : (idx0 >= 0 ? (resolveRef(col, idx0) || sh) : sh), tCol = idx0 >= 0 && tSh === sh ? idx0 : col;
       const realSh = K.db[tSh] ? tSh : dbKeys.find(k => S2(k) === S2(tSh)), idx = realSh ? (typeof tCol === 'number' ? tCol : cI(realSh, tCol)) : -1;
       const rc = realSh ? cols(realSh) : [], nI = cI(realSh, rc.find(c => /^(nama|judul|ket)/i.test(c))), qI = cI(realSh, rc.find(c => /^(stok|saldo|qty|jumlah)$/i.test(c)));
       push(realSh && K.db[realSh], idx, realSh === sh ? null : (row, s) => realSh === 'kontak' ? kontakLabel(row) : `${(nI >= 0 && row[nI]) || s}${qI >= 0 && row[qI] !== undefined && row[qI] !== '' ? ` (${row[qI]})` : ''}`);
-      const opts = [...freq.values()].sort((a, b) => (b[1] - a[1]) || +(a[0] > b[0]) || -1).map(([v]) => `<option value="${esc(v)}">`);
-      _ac.set(key, [opts.slice(0, 7).join(''), opts.slice(7).join('')]);
+      const opts = [...freq.values()].sort((a, b) => (b[1] - a[1]) || +(a[0] > b[0]) || -1).map(([v]) => v);
+      _ac.set(key, [buildOptNodes(opts.slice(0, 7)), buildOptNodes(opts.slice(7))]);
     }
     if (_k !== key) (_k = key, _full = -1);
     _syncAc(inp);
@@ -730,11 +705,11 @@
 
   const renderChrome = () => {
     const allowed = K.shs.filter(s => hasAccess(s));
-    if (dom.sh.dataset.shs !== allowed.join(',')) { dom.sh.innerHTML = allowed.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''); dom.sh.dataset.shs = allowed.join(','); }
+    if (dom.sh.dataset.shs !== allowed.join(',')) { setSelectOpts(dom.sh, allowed.map(s => [s, s])); dom.sh.dataset.shs = allowed.join(','); }
     if (!allowed.includes(K.cur) && allowed.length) K.cur = allowed[0];
     dom.sh.value = K.cur; dom.sh.hidden = !hasAccess('sh-sel');
     const c = cols();
-    if (dom.st.dataset.cur !== K.cur || dom.st.children.length !== c.length + 1) { dom.st.innerHTML = '<option value="0">urut</option>' + c.map((col, i) => `<option value="${i + 1}">${esc(col)}</option>`).join(''); dom.st.dataset.cur = K.cur; }
+    if (dom.st.dataset.cur !== K.cur || dom.st.children.length !== c.length + 1) { setSelectOpts(dom.st, [['0', 'urut'], ...c.map((col, i) => [String(i + 1), col])]); dom.st.dataset.cur = K.cur; }
     dom.st.value = String(K.sort); dom.st.hidden = !hasAccess('st-sel');
     dom.tools.querySelector('[data-a="dir"]').hidden = !hasAccess('dir');
     dom.tools.querySelector('[data-a="grid"]').hidden = !hasAccess('grid');
@@ -754,8 +729,12 @@
 
   const renderDash = () => {
     msg(gasMode ? 'cadangan' : '');
-    dom.db.insertAdjacentHTML('beforeend', `${hasAccess('df-u') ? `<input placeholder="pengguna" data-df="u" value="${esc(K.df.u)}">` : ''}<input type="date" data-df="from" value="${esc(K.df.from)}"><input type="date" data-df="to" value="${esc(K.df.to)}">${hasAccess('df-kat') ? `<input placeholder="kategori" data-df="kat" value="${esc(K.df.kat)}">` : ''}<button data-a="df-today">hari ini</button><button data-a="df-clear">reset</button>`);
-    if (hasAccess('absen')) visibleAbsenBtns().forEach(t => dom.db.insertAdjacentHTML('beforeend', `<button data-a="absen" data-t="${t}">absen ${t}</button>`));
+    const dNodes = [];
+    if (hasAccess('df-u')) dNodes.push(el('input', { placeholder: 'pengguna', dataset: { df: 'u' }, value: K.df.u }));
+    dNodes.push(el('input', { type: 'date', dataset: { df: 'from' }, value: K.df.from }), el('input', { type: 'date', dataset: { df: 'to' }, value: K.df.to }));
+    if (hasAccess('df-kat')) dNodes.push(el('input', { placeholder: 'kategori', dataset: { df: 'kat' }, value: K.df.kat }));
+    dNodes.push(el('button', { dataset: { a: 'df-today' }, text: 'hari ini' }), el('button', { dataset: { a: 'df-clear' }, text: 'reset' }));
+    if (hasAccess('absen')) visibleAbsenBtns().forEach(t => dNodes.push(el('button', { dataset: { a: 'absen', t }, text: `absen ${t}` })));
     const qW = S2(dom.q.value).split(/\s+/).filter(Boolean);
     const prodMap = new Map(), kontakMap = new Map(), jualItems = new Map(), cicilMap = new Map(), jualDates = new Map(), beliDates = new Map();
     let sStok = 0, rCount = 0, eMod = 0, eJual = 0;
@@ -820,13 +799,21 @@
       ['sisa stok', fmtNum(sStok), 'produk', 'sisa_stok', 'sisa_stok'], ['tersedia', String(rCount), 'produk', 'ready', 'ready'],
       ['modal tersedia', fmtNum(eMod), 'produk', 'ready', 'modal_ready'], ['jual tersedia', fmtNum(eJual), 'produk', 'ready', 'jual_ready'],
       ['laba tersedia', fmtNum(eJual - eMod), 'produk', 'ready', 'profit_ready']
-    ].forEach(([l, v, s, slice, k]) => { if (hasAccess(k) && hasAccess(s)) dom.db.insertAdjacentHTML('beforeend', `<button data-a="nav" data-s="${esc(s)}" data-slice="${esc(slice)}">${esc(l)}: <b>${esc(v)}</b></button>`); });
+    ].forEach(([l, v, s, slice, k]) => { if (hasAccess(k) && hasAccess(s)) dNodes.push(el('button', { dataset: { a: 'nav', s, slice } }, [`${l}: `, el('b', { text: v })])); });
+    dom.db.append(...dNodes);
     renderNavFooters();
   };
 
   const renderCmsDetail = () => {
     const r = K.db.cms?.[K.idx] || [], g = k => cV(r, 'cms', k), foto = isSafeUrl(g('foto')) ? g('foto') : '', file = g('file');
-    dom.fb.innerHTML = `<b>${esc(g('judul') || '-')}</b><small>${esc(g('date'))} ${g('user') ? '| ' + esc(g('user')) : ''} ${g('kategori') ? '| ' + esc(g('kategori')) : ''} ${g('status') ? '| [' + esc(g('status')) + ']' : ''}</small><p>${esc(g('konten'))}</p>${foto ? `<img src="${esc(foto)}" alt="cms"><br>` : ''}${file ? `<button data-a="dl-cms-file">unduh</button><br>` : ''}`;
+    const nodes = [
+      el('b', { text: g('judul') || '-' }),
+      el('small', { text: `${g('date')}${g('user') ? ' | ' + g('user') : ''}${g('kategori') ? ' | ' + g('kategori') : ''}${g('status') ? ' | [' + g('status') + ']' : ''}` }),
+      el('p', { text: g('konten') })
+    ];
+    if (foto) nodes.push(el('img', { src: foto, alt: 'cms', onerror: e => e.currentTarget.remove() }), el('br'));
+    if (file) nodes.push(el('button', { dataset: { a: 'dl-cms-file' }, text: 'unduh' }), el('br'));
+    dom.fb.replaceChildren(...nodes);
     addFooter('back', '<'); if (file) addFooter('dl-cms-file', 'unduh'); addFooter('edit-cms', 'ubah'); renderNavFooters();
   };
 
@@ -839,13 +826,16 @@
       else if (idx === -1 && !val && sh === 'absen' && col === 'jam') val = nowTime();
       else if (idx === -1 && !val && col === 'user') val = K.u || 'admin';
       else if (idx === -1 && !val && sh === 'printer' && col === 'role') val = getRole();
-      else if (idx === -1 && !val && sh === 'printer' && col === 'platform') val = 'bluetooth';
       else if (idx === -1 && !val && sh === 'cms' && col === 'status') val = 'publish';
       const dispVal = col === 'idkontak' && val ? (kontakLabel(findKontak(val)) || val) : val;
       const fType = colTypeOf(sh, col), isLong = fType === 'textarea', tag = isLong ? 'textarea' : 'input';
-      dom.fb.insertAdjacentHTML('beforeend', `<${tag} ${!isLong && fType ? `type="${esc(fType)}"` : ''} placeholder="${esc(col)}" value="${esc(dispVal)}" data-col="${esc(col)}" data-sh="${esc(sh)}">${isLong ? esc(dispVal) : ''}</${tag}>`);
-      if (fType === 'password') { const i = qForm(col), w = Object.assign(document.createElement('span'), { className: 'pw' }); i.replaceWith(w); w.innerHTML = '<button data-a="eye">👁</button>'; w.prepend(i); }
-      updateFormThumb(qForm(col));
+      const field = el(tag, { type: !isLong && fType ? fType : undefined, placeholder: col, value: dispVal, dataset: { col, sh }, text: isLong ? dispVal : undefined });
+      if (fType === 'password') {
+        dom.fb.append(el('span', { className: 'pw' }, [field, el('button', { dataset: { a: 'eye' }, text: '👁' })]));
+      } else {
+        dom.fb.append(field);
+      }
+      updateFormThumb(field);
     });
     if (formCols.some(k => /foto/i.test(k))) { addFooter('cam', 'kamera', sh); addFooter('pic', 'foto', sh); }
     if (formCols.some(k => /file/i.test(k))) addFooter('doc-upload', 'berkas', sh);
@@ -853,7 +843,13 @@
   };
 
   const renderForm = () => {
-    if (!K.u) { dom.fb.innerHTML = '<input placeholder="pengguna" autocomplete="off" data-f="user"><span class="pw"><input type="password" placeholder="sandi" data-f="password"><button data-a="eye">👁</button></span>'; addFooter('login', 'masuk'); addFooter('reg', 'daftar'); addFooter('bypass', 'admin'); return; }
+    if (!K.u) {
+      dom.fb.replaceChildren(
+        el('input', { placeholder: 'pengguna', autocomplete: 'off', dataset: { f: 'user' } }),
+        el('span', { className: 'pw' }, [el('input', { type: 'password', placeholder: 'sandi', dataset: { f: 'password' } }), el('button', { dataset: { a: 'eye' }, text: '👁' })])
+      );
+      addFooter('login', 'masuk'); addFooter('reg', 'daftar'); addFooter('bypass', 'admin'); return;
+    }
     if (K.cur === 'cms' && K.v === 'cms_detail') return renderCmsDetail();
     const bypassAdd = K.idx === -1 && ['produk', 'kas', 'skema'].includes(K.cur), formCols = bypassAdd ? fvis() : fvis().filter(col => hasAccess(col, K.cur));
     const row = hasRowIdx() ? (K.db[K.cur][K.idx] || []) : [], isDraft = isTrx() && S2(cV(row, K.cur, 'status')) === 'draft';
@@ -870,7 +866,9 @@
 
   const renderList = isBulkEdit => {
     msg();
-    const [pType, , op] = !isBulkEdit ? openParentOf() : [null], isCart = Boolean(pType && op);
+    const [pType, , op] = !isBulkEdit ? openParentOf() : [null], isCart = Boolean(pType && op), isPrinter = K.cur === 'printer' && !isBulkEdit;
+    const bleMap = isPrinter ? new Map((bleSnap.printers.length ? bleSnap : PrinterBLE.getState()).printers.map(p => [S2(p.id), p])) : null;
+    if (isPrinter && bleSnap.status) msg(bleSnap.status);
     document.body.dataset.cart = isCart ? '1' : '0';
     if (isCart) {
       K.parent = { type: pType, id: op.id, open: true };
@@ -883,18 +881,26 @@
       msg(`total: ${fmtNum(net)}${hasAccess('profit', pType) ? ` | laba: ${fmtNum(pType === 'penjualan' ? (net - cogs) : (pot - net))}` : ''}`);
     }
     const c = cols(), vCols = vis(), rows = K.db[K.cur] || [], matched = queryRows(), vIdxs = c.map((col, i) => vCols.includes(col) ? i : -1).filter(i => i !== -1), eff = vIdxs.length ? vIdxs : [0], imgI = cI(K.cur, 'foto') !== -1 ? cI(K.cur, 'foto') : cI(K.cur, 'foto_url'), cmsFotoI = K.cur === 'cms' ? cI('cms', 'foto') : -1, limit = Math.min(K.page * 25, matched.length);
-    const addThumb = (el, src, alt) => { const im = Object.assign(document.createElement('img'), { src, alt, onerror: () => im.remove() }); el.appendChild(im); };
+    const addThumb = (parent, src, alt) => { const im = el('img', { src, alt }); im.onerror = () => im.remove(); parent.append(im); };
+    const listNodes = [];
     for (let m = 0; m < limit; m++) {
-      const trg = matched[m], r = rows[trg] || [], el = document.createElement('div'); el.dataset.idx = trg; el._row = r;
-      if (isBulkEdit) { el.contentEditable = 'plaintext-only'; if (!el.isContentEditable) el.contentEditable = 'true'; el.textContent = el._text = r.join('|'); }
+      const trg = matched[m], r = rows[trg] || [], rowDiv = el('div', { dataset: { idx: trg } }); rowDiv._row = r;
+      if (isBulkEdit) { rowDiv.contentEditable = 'plaintext-only'; if (!rowDiv.isContentEditable) rowDiv.contentEditable = 'true'; rowDiv.textContent = rowDiv._text = r.join('|'); }
       else {
-        if (K.grid && imgI !== -1 && isSafeUrl(r[imgI])) addThumb(el, r[imgI], 'prod');
-        if (cmsFotoI !== -1 && isSafeUrl(r[cmsFotoI])) { addThumb(el, r[cmsFotoI], 'cms'); el.appendChild(document.createTextNode(' ')); }
-        el.appendChild(document.createTextNode(eff.map(i => (!r[i] || (K.cur === 'cms' && i === cmsFotoI)) ? '' : c[i] === 'idkontak' ? kontakName(r[i]) : c[i] === 'konten' ? String(r[i]).replace(/\s+/g, ' ').slice(0, 50) + '...' : r[i]).filter(Boolean).join(' ') || '-'));
+        if (K.grid && imgI !== -1 && isSafeUrl(r[imgI])) addThumb(rowDiv, r[imgI], 'prod');
+        if (cmsFotoI !== -1 && isSafeUrl(r[cmsFotoI])) { addThumb(rowDiv, r[cmsFotoI], 'cms'); rowDiv.append(' '); }
+        let line = eff.map(i => (!r[i] || (K.cur === 'cms' && i === cmsFotoI)) ? '' : c[i] === 'idkontak' ? kontakName(r[i]) : c[i] === 'konten' ? String(r[i]).replace(/\s+/g, ' ').slice(0, 50) + '...' : r[i]).filter(Boolean).join(' ') || '-';
+        if (isPrinter) { const bp = bleMap.get(S2(cV(r, 'printer', 'idprinter') || r[0])); line += ` [${bp?.connected ? 'terhubung' : bp?.hasSession ? 'siap' : 'perlu aktivasi'}]`; }
+        rowDiv.append(line);
       }
-      dom.ls.appendChild(el);
+      listNodes.push(rowDiv);
     }
-    if (isBulkEdit) { addFooter('back', '<'); addFooter('save-bulk', 'simpan'); } else renderNavFooters();
+    dom.ls.replaceChildren(...listNodes);
+    if (isBulkEdit) { addFooter('back', '<'); addFooter('save-bulk', 'simpan'); }
+    else {
+      if (isPrinter) { addFooter('ble-add', '+ bluetooth'); if ((K.db.printer || []).length) addFooter('printer-test', 'uji cetak'); }
+      renderNavFooters();
+    }
     if (limit < matched.length) addFooter('more', 'lagi');
   };
 
@@ -903,40 +909,29 @@
     if (!K.isInv) addFooter('ble', 'cetak');
     addFooter('print-browser', 'print'); addFooter('jpg', 'gambar'); renderNavFooters();
   };
-  const renderPrinter = () => {
-    const st = bleSnap.printers.length ? bleSnap : PrinterBLE.getState(), bleMap = new Map(st.printers.map(p => [S2(p.id), p]));
-    const rows = rolePrinterRows(), aktRow = activePrinterRow(), aktId = aktRow ? (cV(aktRow, 'printer', 'idprinter') || aktRow[0] || '') : '';
-    if (bleSnap.status) msg(bleSnap.status);
-    rows.forEach(r => {
-      const id = cV(r, 'printer', 'idprinter') || r[0] || '', nm = cV(r, 'printer', 'nama') || id, plat = S2(cV(r, 'printer', 'platform')) || 'bluetooth', akt = S2(id) === S2(aktId), bp = bleMap.get(S2(id));
-      const tag = plat === 'browser' ? (akt ? '✓ aktif' : '') : (akt ? (bp?.connected ? '✓ terhubung' : bp?.hasSession ? '✓ aktif' : '✓ perlu aktivasi') : (bp?.connected ? 'terhubung' : ''));
-      dom.db.insertAdjacentHTML('beforeend', `<button data-a="printer-pick" data-id="${esc(id)}">${esc(nm)} (${esc(plat)})${tag ? ` <b>[${tag}]</b>` : ''}</button>`);
-    });
-    if (!rows.length) dom.db.insertAdjacentHTML('beforeend', '<button data-a="ble-add">+ printer bluetooth</button><button data-a="browser-add">+ printer browser</button>');
-    addFooter('back', '<'); addFooter('ble-add', '+ bluetooth'); addFooter('browser-add', '+ browser');
-    if (aktId) { addFooter('printer-test', 'uji cetak'); addFooter('printer-del', K.conf === 'printer-del' ? 'yakin?' : 'hapus'); }
-    renderNavFooters();
-  };
   const compactFooter = () => {
     const btns = [...dom.ft.querySelectorAll('button[data-a]')]; if (btns.length <= 4) return;
-    const sel = Object.assign(document.createElement('select'), { innerHTML: '<option value="" disabled selected>aksi</option>' }); sel.dataset.a = 'ft-sel';
-    btns.slice(4).forEach((b, i) => { const opt = Object.assign(document.createElement('option'), { value: String(i), textContent: b.textContent, hidden: b.hidden }); opt._btn = b; b.hidden = true; sel.appendChild(opt); });
-    dom.ft.appendChild(sel);
+    const sel = el('select', { dataset: { a: 'ft-sel' } }, [el('option', { value: '', text: 'aksi', disabled: true, selected: true })]);
+    btns.slice(4).forEach((b, i) => { const opt = el('option', { value: String(i), text: b.textContent, hidden: b.hidden }); opt._btn = b; b.hidden = true; sel.append(opt); });
+    dom.ft.append(sel);
   };
   const updateFormThumb = inp => {
     if (!inp) return; const col = inp.dataset.col || '', val = (inp.value || '').trim(); let th = dom.fb.querySelector(`img[data-thumb-col="${CSS.escape(col)}"]`);
-    if (val && (/foto/i.test(col) || isSafeUrl(val))) { if (!th) { th = Object.assign(document.createElement('img'), { alt: '', onerror: () => th.remove() }); th.dataset.thumbCol = col; inp.insertAdjacentElement('afterend', th); } th.src = val; } else th?.remove();
+    if (val && (/foto/i.test(col) || isSafeUrl(val))) {
+      if (!th) { th = el('img', { alt: '', dataset: { thumbCol: col } }); th.onerror = () => th.remove(); inp.insertAdjacentElement('afterend', th); }
+      th.src = val;
+    } else th?.remove();
   };
   const persist = vs => { clearAcDom(true); try { L.setItem('apex', JSON.stringify({ cur: K.cur, u: K.u, shs: K.shs, cols: K.cols, vis: K.vis, fvis: K.fvis, dl: K.dl, tp: K.tp, parent: K.parent, grid: K.grid, df: K.df })); } catch {} idbWrite('kv', s => s.put(K.db, 'apex_matrix'), () => { if (vs) L.vs = vs; bc.postMessage('synced'); }); };
 
   const render = () => {
-    K.row = hasRowIdx() ? K.db[K.cur]?.[K.idx] || null : null; dom.act.value = ''; dom.fb.innerHTML = dom.ft.innerHTML = dom.db.innerHTML = dom.ls.innerHTML = ''; document.body.dataset.grid = K.grid ? '1' : '0'; document.body.dataset.cart = '0'; document.body.dataset.inv = K.v === 'nota' && K.isInv ? '1' : '0';
+    K.row = hasRowIdx() ? K.db[K.cur]?.[K.idx] || null : null; dom.act.value = ''; dom.fb.replaceChildren(); dom.ft.replaceChildren(); dom.db.replaceChildren(); dom.ls.replaceChildren(); document.body.dataset.grid = K.grid ? '1' : '0'; document.body.dataset.cart = '0'; document.body.dataset.inv = K.v === 'nota' && K.isInv ? '1' : '0';
     if (!K.u) { dom.h.hidden = dom.tools.hidden = dom.db.hidden = dom.bn.hidden = dom.ls.hidden = true; dom.fb.hidden = false; renderForm(); compactFooter(); fitButtons(); return; }
-    const isF = K.v === 'cms_detail' || K.idx !== null, m = K.v === 'menu' ? 'menu' : K.v === 'dash' ? 'dash' : K.v === 'nota' ? 'nota' : K.v === 'printer' ? 'printer' : isF ? 'form' : K.v === 'edit' ? 'edit' : 'list';
-    dom.h.hidden = m === 'form'; dom.tools.hidden = m !== 'list' && m !== 'edit'; dom.fb.hidden = m !== 'form'; dom.db.hidden = m !== 'dash' && m !== 'printer'; dom.bn.hidden = m !== 'nota'; dom.ls.hidden = m !== 'list' && m !== 'edit';
+    const isF = K.v === 'cms_detail' || K.idx !== null, m = K.v === 'menu' ? 'menu' : K.v === 'dash' ? 'dash' : K.v === 'nota' ? 'nota' : isF ? 'form' : K.v === 'edit' ? 'edit' : 'list';
+    dom.h.hidden = m === 'form'; dom.tools.hidden = m !== 'list' && m !== 'edit'; dom.fb.hidden = m !== 'form'; dom.db.hidden = m !== 'dash'; dom.bn.hidden = m !== 'nota'; dom.ls.hidden = m !== 'list' && m !== 'edit';
     renderChrome();
-    if (m === 'menu') { addFooter('back', '<'); addFooter('v-printer', 'printer'); addFooter('theme', getTheme() === 'dark' ? 'terang' : 'gelap'); addFooter('reset-db', 'reset db'); addFooter('logout', 'keluar'); if (isAdmin()) addFooter('sync-gas', 'sinkron sheet'); }
-    else if (m === 'printer') renderPrinter(); else if (m === 'dash') renderDash(); else if (m === 'nota') renderNota(); else if (m === 'form') renderForm(); else renderList(m === 'edit');
+    if (m === 'menu') { addFooter('back', '<'); addFooter('theme', getTheme() === 'dark' ? 'terang' : 'gelap'); addFooter('reset-db', 'reset db'); addFooter('logout', 'keluar'); if (isAdmin()) addFooter('sync-gas', 'sinkron sheet'); }
+    else if (m === 'dash') renderDash(); else if (m === 'nota') renderNota(); else if (m === 'form') renderForm(); else renderList(m === 'edit');
     compactFooter(); fitButtons();
   };
   const saveRecord = (sh, idx) => {
@@ -967,7 +962,7 @@
     if (idx === -1) { syncMasterProduk(sh, null, row); K.db[sh].push(row); save(row, sh, 2); }
     else if (idx >= 0) { syncMasterProduk(sh, oldRow, row); if (oldRow && S2(oldRow[0]) !== S2(row[0])) save(oldRow, sh, 0); K.db[sh][idx] = row; save(row, sh, 1); }
     K.db[sh] = dedupeRows(K.db[sh]);
-    if (sh === 'printer') { if (S2(valOf('aktif')) === 'ya') setActivePrinterForRole(S2(valOf('role')), row[0]); syncPrinterRows(); }
+    if (sh === 'printer') { if (S2(valOf('aktif')) === 'ya') { setActivePrinterForRole(S2(valOf('role')), row[0]); PrinterBLE.pilih(row[0]).catch(() => {}); } syncPrinterRows(); }
     if (sh === 'skema') { if (oldRow?.[0] && oldRow[0] !== row[0]) dropDynamicSheet(S2(oldRow[0])); applySchemaTable(); syn(); }
     if (pType && (pId || K.parent?.id)) syncTrx(pType, false, pId || K.parent?.id);
     if (isTrx(sh) && trxIdOf(sh, row)) { syncTrx(sh, true, trxIdOf(sh, row)); if (!isOpenStatus(cV(row, sh, 'status'))) K.parent = null; }
@@ -994,7 +989,7 @@
     theme: () => { const t = getTheme() === 'dark' ? 'light' : 'dark'; L.theme = t; applyTheme(t); render(); },
     'df-today': () => { K.df.from = K.df.to = today(); persist(); render(); }, 'df-clear': () => { K.df = { u: '', from: '', to: '', kat: '' }; persist(); render(); },
     absen: b => quickAbsen(b.dataset.t || 'masuk'),
-    'v-dash': () => go('dash'), 'v-printer': () => { syncPrinterRows(); setView('printer'); render(); }, 'v-kas': () => { if (!K.shs.includes('kas')) K.shs.push('kas'); go('form', 'kas', '', -1); }, 'v-shop': () => go('list', 'produk', '', null, true),
+    'v-dash': () => go('dash'), 'v-kas': () => { if (!K.shs.includes('kas')) K.shs.push('kas'); go('form', 'kas', '', -1); }, 'v-shop': () => go('list', 'produk', '', null, true),
     'v-jual': () => { const op = getOpenTrx('penjualan'); if (op) K.parent = { type: 'penjualan', id: op.id, open: true }; go('list', 'produk_jual', '', null, false); },
     'v-beli': () => { const op = getOpenTrx('pembelian'); if (op) K.parent = { type: 'pembelian', id: op.id, open: true }; go('list', 'produk_beli', '', null, false); },
     'save-row': () => saveRecord(K.cur, K.idx), 'cart-save-trx': () => { const t = getActiveTrx(); if (t) saveRecord(t.t, t.idx); },
@@ -1022,49 +1017,14 @@
     cicil: () => { const t = getActiveTrx(); if (!t?.r) return; const pid = trxIdOf('penjualan', t.r); if (!pid) return; if (!K.shs.includes('cicil')) K.shs.push('cicil'); const rem = Math.max(0, trxNet('penjualan', t.r) - paidOf('penjualan', t.r)); K.cur = 'cicil'; K.prefill = { idpenjualan: pid, idkontak: cV(t.r, 'penjualan', 'idkontak'), date: today(), user: K.u || 'admin', jumlah: rem > 0 ? String(rem) : '' }; setView('form', -1); render(); },
     'show-nota': () => { const pid = (K.cur === 'penjualan' && hasRowIdx()) ? trxIdOf('penjualan', K.db.penjualan[K.idx]) : (K.parent?.type === 'penjualan' ? K.parent.id : trxIdOf('penjualan', K.db.penjualan?.[0])); if (pid) { K.isInv = false; K.receiptRaw = formatNota(pid); setView('nota', null); render(); } },
     'show-inv': () => { const t = isTrx() ? K.cur : (K.parent?.type || 'penjualan'), pid = (isTrx() && hasRowIdx()) ? trxIdOf(t, K.db[t][K.idx]) : (K.parent?.id || trxIdOf(t, K.db[t]?.[0])); if (pid) { K.isInv = true; K.receiptRaw = formatInvoice(t, pid); setView('nota', null); render(); } },
-    ble: async () => {
-      if (!K.receiptRaw) return;
-      const ap = activePrinterRow(), plat = S2(cV(ap, 'printer', 'platform'));
-      if (plat === 'browser') return printBrowser58();
-      try { await PrinterBLE.cetak(K.receiptRaw); msg('tercetak'); } catch (e) { msg(e?.message || 'gagal cetak'); }
-    },
-    'print-browser': () => printBrowser58(),
-    'ble-add': async () => { try { const e = await PrinterBLE.tambah(); savePrinterRow(e.id, e.name, true, 'bluetooth'); render(); msg(`terhubung: ${e.name}`); } catch (e) { if (e?.name !== 'NotFoundError') msg(e?.message || 'gagal tambah printer'); } },
-    'browser-add': async () => {
-      let name = '', id = '';
-      if (typeof navigator.printers?.getPrinters === 'function') {
-        try { const list = await navigator.printers.getPrinters(); if (list?.[0]) { name = list[0].name || ''; id = list[0].id || ''; } } catch {}
-      }
-      if (!name && navigator.usb?.requestDevice) {
-        try { const dev = await navigator.usb.requestDevice({ filters: [{ classCode: 7 }] }); if (dev) { name = [dev.manufacturerName, dev.productName].filter(Boolean).join(' ') || 'Printer USB Windows'; id = dev.serialNumber || `${dev.vendorId}:${dev.productId}`; usbPrinters.set(id, dev); } } catch (e) { if (e?.name !== 'NotFoundError') msg(e?.message || ''); }
-      }
-      if (!name && /Win/i.test(navigator.platform || navigator.userAgent)) {
-        try { W.open('ms-settings:printers', '_blank'); } catch {}
-      }
-      const nm = prompt('Nama printer Windows / Browser:', name || 'Printer Windows 58mm');
-      if (nm === null) return;
-      const finalName = nm.trim() || 'Printer Windows 58mm';
-      savePrinterRow(id || genId(), finalName, true, 'browser'); render(); msg(`aktif: ${finalName}`);
-    },
-    'printer-pick': async b => {
-      const id = b.dataset.id; if (!id) return;
-      const row = rolePrinterRows().find(r => S2(cV(r, 'printer', 'idprinter') || r[0]) === S2(id)); if (!row) return;
-      const nm = cV(row, 'printer', 'nama') || id, plat = S2(cV(row, 'printer', 'platform')) || 'bluetooth';
-      savePrinterRow(id, nm, true, plat);
-      if (plat === 'browser') { render(); return msg(`aktif: ${nm}`); }
-      try { await PrinterBLE.pilih(id); render(); } catch (e) { render(); msg(e?.message || 'gagal hubungkan'); }
-    },
+    ble: async () => { if (!K.receiptRaw) return; try { await PrinterBLE.cetak(K.receiptRaw); msg('tercetak'); } catch (e) { msg(e?.message || 'gagal cetak'); } },
+    'print-browser': () => W.print(),
+    'ble-add': async () => { try { const e = await PrinterBLE.tambah(); savePrinterRow(e.id, e.name, true); render(); msg(`terhubung: ${e.name}`); } catch (e) { if (e?.name !== 'NotFoundError') msg(e?.message || 'gagal tambah printer'); } },
     'printer-test': async () => {
-      const st = getStore(), txt = `${st.name}\nTes Printer\n${today()} ${nowTime()}\n--------------------------------`, ap = activePrinterRow(), plat = S2(cV(ap, 'printer', 'platform'));
-      if (plat === 'browser') return printBrowser58(txt);
+      const st = getStore(), txt = `${st.name}\nTes Printer\n${today()} ${nowTime()}\n--------------------------------`;
       try { await PrinterBLE.cetak(txt); msg('tes cetak berhasil'); } catch (e) { msg(e?.message || 'gagal tes cetak'); }
     },
-    'printer-del': () => {
-      const ap = activePrinterRow(), id = ap ? (cV(ap, 'printer', 'idprinter') || ap[0] || '') : ''; if (!id) return;
-      if (K.conf !== 'printer-del') { K.conf = 'printer-del'; return render(); }
-      K.conf = null; PrinterBLE.hapus(id); dropRows('printer', r => S2(r[0]) === S2(id)); syncPrinterRows(); persist(); render();
-    },
-    jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, pad = K.isInv ? 16 : 2, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = (Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280) + pad * 2; can.height = lines.length * lh + pad * 2; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, pad, i * lh + pad)); can.toBlob(blob => { if (!blob) return; const dlPng = () => triggerLink(URL.createObjectURL(blob), `${K.isInv ? 'inv' : 'nota'}_${Date.now()}.png`, true); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
+    jpg: () => { if (!K.receiptRaw) return; const lines = K.receiptRaw.split(/\r?\n/), lh = 18, pad = K.isInv ? 16 : 2, font = '13px monospace', can = document.createElement('canvas'), ctx = can.getContext('2d'); ctx.font = font; can.width = (Math.ceil(Math.max(0, ...lines.map(l => ctx.measureText(l).width))) || 280) + pad * 2; can.height = lines.length * lh + pad * 2; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height); ctx.fillStyle = '#000'; ctx.font = font; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, pad, i * lh + pad)); can.toBlob(blob => { if (!blob) return; const dlPng = () => dl(blob, `${K.isInv ? 'inv' : 'nota'}_${Date.now()}.png`, 'image/png'); try { navigator.clipboard && W.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(dlPng) : dlPng(); } catch { dlPng(); } }, 'image/png'); },
     'reset-db': async () => {
       if (!String(K.conf).startsWith('reset')) { K.conf = 'reset-db'; return msg('reset? klik lagi'); }
       const forced = K.conf === 'reset-force'; K.conf = null; await syn();
@@ -1094,7 +1054,7 @@
     gimg: () => { const q = qForm('namaproduk')?.value || qForm('nama')?.value || dom.q.value || ''; if (q) triggerLink('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q)); },
     navigasi: () => { const loc = (qForm(GEO_RE)?.value || '').trim(); if (loc) { /Android|iPhone|iPad/i.test(navigator.userAgent) ? (location.href = `geo:${loc}?q=${encodeURIComponent(loc)}`) : triggerLink(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(loc)}`); } },
     gps: () => fillGps(qForm(GEO_RE)),
-    'sh-sel': el => { K.parent = null; K.page = 1; go('list', el.value); }, 'st-sel': el => { K.sort = parseInt(el.value, 10) || 0; K.page = 1; render(); }, 'ft-sel': el => { const opt = el.selectedOptions[0]; el.value = ''; opt?._btn?.click(); },
+    'sh-sel': el => { K.parent = null; K.page = 1; go('list', el.value); if (el.value === 'printer') syncPrinterRows(); }, 'st-sel': el => { K.sort = parseInt(el.value, 10) || 0; K.page = 1; render(); }, 'ft-sel': el => { const opt = el.selectedOptions[0]; el.value = ''; opt?._btn?.click(); },
     'act-sel': el => {
       const a = el.value; el.value = ''; if (!a) return;
       if (a === 'edit') { setView(K.v === 'edit' ? 'list' : 'edit', null); render(); }
@@ -1106,7 +1066,7 @@
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
-    if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db', 'sync-gas', 'printer-del'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
+    if (b) { if (b.tagName === 'SELECT') return; const a = b.dataset.a; if (!['del-row', 'cart-del-trx', 'act-sel', 'reset-db', 'sync-gas'].includes(a) && K.conf) { K.conf = null; msg(); } return actions[a]?.(b, e); }
     const r = e.target.closest('#list>[data-idx]');
     if (r && K.v === 'list' && K.idx === null) {
       const idx = idxOfRow(K.cur, r._row); if (idx < 0) return render();
